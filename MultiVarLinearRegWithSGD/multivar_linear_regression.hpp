@@ -1,8 +1,13 @@
 #ifndef ML_MULTIVAR_LINEAR_REGRESSION_HPP
 #define ML_MULTIVAR_LINEAR_REGRESSION_HPP
 
+#include "ml/optimizers.hpp"
+
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <numeric>
+#include <random>
 #include <stdexcept>
 #include <vector>
 
@@ -20,7 +25,19 @@ public:
         }
     }
 
-    void fit(const std::vector<std::vector<double>>& X, const std::vector<double>& y) {
+    void fit(const std::vector<std::vector<double>>& X,
+             const std::vector<double>& y,
+             bool shuffle = true,
+             unsigned int seed = 42) {
+        SGD sgd(learning_rate_, 0.0, 0.0);
+        fit(X, y, sgd, shuffle, seed);
+    }
+
+    void fit(const std::vector<std::vector<double>>& X,
+             const std::vector<double>& y,
+             Optimizer& optimizer,
+             bool shuffle = true,
+             unsigned int seed = 42) {
         if (X.empty() || X.size() != y.size()) {
             throw std::invalid_argument("X and y must be non-empty and have the same size");
         }
@@ -34,24 +51,39 @@ public:
             }
         }
 
-        bias_ = 0.0;
-        weights_.assign(num_features, 0.0);
-        fitted_ = true;
+        optimizer.reset();
+        // params[0] is bias, params[1..num_features] are feature weights
+        std::vector<double> params(num_features + 1, 0.0);
+        std::vector<double> grads(num_features + 1, 0.0);
+        std::vector<std::size_t> order(X.size());
+        std::iota(order.begin(), order.end(), 0);
+        std::mt19937 gen(seed);
 
         for (std::size_t e = 0; e < epochs_; ++e) {
+            if (shuffle) {
+                std::shuffle(order.begin(), order.end(), gen);
+            }
             double sum_sq_error = 0.0;
-            for (std::size_t s = 0; s < X.size(); ++s) {
-                const double pred = predict_raw(X[s]);
-                const double diff = pred - y[s];
+            for (std::size_t idx : order) {
+                double pred = params[0];
+                for (std::size_t j = 0; j < num_features; ++j) {
+                    pred += params[j + 1] * X[idx][j];
+                }
+                const double diff = pred - y[idx];
                 sum_sq_error += diff * diff;
 
-                bias_ -= learning_rate_ * diff;
+                grads[0] = diff;
                 for (std::size_t j = 0; j < num_features; ++j) {
-                    weights_[j] -= learning_rate_ * diff * X[s][j];
+                    grads[j + 1] = diff * X[idx][j];
                 }
+                optimizer.step(params, grads);
             }
             last_loss_ = sum_sq_error;
         }
+
+        bias_ = params[0];
+        weights_.assign(params.begin() + 1, params.end());
+        fitted_ = true;
     }
 
     double predict(const std::vector<double>& x) const {

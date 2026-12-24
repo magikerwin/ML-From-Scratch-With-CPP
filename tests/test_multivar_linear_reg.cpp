@@ -44,6 +44,27 @@ int main() {
             CHECK_NEAR(model.weights()[2], 4.0, 1e-2);
             CHECK_NEAR(ml::MultiVarLinearRegressionSGD::rmse(y, model.predict(X)), 0.0, 1e-2);
         }},
+        {"converges_with_adam_optimizer", []() {
+            const std::vector<std::vector<double>> X = {
+                {1.0, 0.0, 0.0},
+                {0.0, 2.0, 0.0},
+                {0.0, 0.0, 1.0},
+                {1.0, 2.0, 1.0},
+                {2.0, 4.0, 1.0},
+                {3.0, 2.0, 2.0},
+                {0.0, 0.0, 0.0},
+            };
+            const std::vector<double> y = {1.0, 3.0, 6.0, 6.0, 6.0, 8.0, 2.0};
+
+            ml::MultiVarLinearRegressionSGD model(0.01, 1000);
+            ml::Adam adam(0.05);
+            model.fit(X, y, adam, true, 7);
+
+            CHECK_NEAR(model.bias(), 2.0, 1e-2);
+            CHECK_NEAR(model.weights()[0], -1.0, 1e-2);
+            CHECK_NEAR(model.weights()[1], 0.5, 1e-2);
+            CHECK_NEAR(model.weights()[2], 4.0, 1e-2);
+        }},
         {"validation_errors", []() {
             CHECK_THROWS(std::invalid_argument, ml::MultiVarLinearRegressionSGD(0.0, 10));
             CHECK_THROWS(std::invalid_argument, ml::MultiVarLinearRegressionSGD(0.01, 0));

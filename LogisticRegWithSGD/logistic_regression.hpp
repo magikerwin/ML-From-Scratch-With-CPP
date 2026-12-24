@@ -1,9 +1,13 @@
 #ifndef ML_LOGISTIC_REGRESSION_HPP
 #define ML_LOGISTIC_REGRESSION_HPP
 
+#include "ml/optimizers.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <numeric>
+#include <random>
 #include <stdexcept>
 #include <vector>
 
@@ -29,7 +33,19 @@ public:
         }
     }
 
-    void fit(const std::vector<std::vector<double>>& X, const std::vector<double>& y) {
+    void fit(const std::vector<std::vector<double>>& X,
+             const std::vector<double>& y,
+             bool shuffle = true,
+             unsigned int seed = 42) {
+        SGD sgd(learning_rate_, 0.0, 0.0);
+        fit(X, y, sgd, shuffle, seed);
+    }
+
+    void fit(const std::vector<std::vector<double>>& X,
+             const std::vector<double>& y,
+             Optimizer& optimizer,
+             bool shuffle = true,
+             unsigned int seed = 42) {
         if (X.empty() || X.size() != y.size()) {
             throw std::invalid_argument("X and y must be non-empty and have the same size");
         }
@@ -48,26 +64,41 @@ public:
             }
         }
 
-        bias_ = 0.0;
-        weights_.assign(num_features, 0.0);
-        fitted_ = true;
+        optimizer.reset();
+        std::vector<double> params(num_features + 1, 0.0);
+        std::vector<double> grads(num_features + 1, 0.0);
+        std::vector<std::size_t> order(X.size());
+        std::iota(order.begin(), order.end(), 0);
+        std::mt19937 gen(seed);
 
         constexpr double kEps = 1e-15;
         for (std::size_t e = 0; e < epochs_; ++e) {
+            if (shuffle) {
+                std::shuffle(order.begin(), order.end(), gen);
+            }
             double total_loss = 0.0;
-            for (std::size_t s = 0; s < X.size(); ++s) {
-                const double prob = predict_proba_raw(X[s]);
-                const double p = std::clamp(prob, kEps, 1.0 - kEps);
-                total_loss += -(y[s] * std::log(p) + (1.0 - y[s]) * std::log(1.0 - p));
-
-                const double diff = prob - y[s];
-                bias_ -= learning_rate_ * diff;
+            for (std::size_t idx : order) {
+                double z = params[0];
                 for (std::size_t j = 0; j < num_features; ++j) {
-                    weights_[j] -= learning_rate_ * diff * X[s][j];
+                    z += params[j + 1] * X[idx][j];
                 }
+                const double prob = sigmoid(z);
+                const double p = std::clamp(prob, kEps, 1.0 - kEps);
+                total_loss += -(y[idx] * std::log(p) + (1.0 - y[idx]) * std::log(1.0 - p));
+
+                const double diff = prob - y[idx];
+                grads[0] = diff;
+                for (std::size_t j = 0; j < num_features; ++j) {
+                    grads[j + 1] = diff * X[idx][j];
+                }
+                optimizer.step(params, grads);
             }
             last_loss_ = total_loss;
         }
+
+        bias_ = params[0];
+        weights_.assign(params.begin() + 1, params.end());
+        fitted_ = true;
     }
 
     double predict_proba(const std::vector<double>& x) const {
