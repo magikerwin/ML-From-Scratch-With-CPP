@@ -23,6 +23,7 @@ iterations {
 #include <vector>
 #include <cmath>    // for pow()
 #include <cfloat>   // for DBL_MAX
+#include <random>
 
 using namespace std;
 
@@ -47,6 +48,10 @@ vector<Point> readCSV(string path) {
     vector<Point> points;
     string line;
     ifstream file(path);
+    if (!file.is_open()) {
+        cerr << "Failed to open file: " << path << endl;
+        return points;
+    }
 
     getline(file, line); // pop header
     while (getline(file, line)) {
@@ -70,15 +75,37 @@ vector<Point> readCSV(string path) {
 }
 
 void kMeansClustering(vector<Point> &points, int epochs, int k) {
-    
-    // 1. init centroids
-    vector<Point> centroids;
-    srand(time(0)); // need to set the random seed
+    if (points.empty() || k <= 0) {
+        return;
+    }
     int numOfPoints = points.size();
-    for (int i=0; i<k; i++) {
-        //int pointIdx = rand() % numOfPoints;
-        int pointIdx = i;
-        centroids.push_back(points.at(pointIdx));
+    if (k > numOfPoints) {
+        k = numOfPoints;
+    }
+    
+    // 1. init centroids with k-means++
+    vector<Point> centroids;
+    mt19937 gen(42);
+    uniform_int_distribution<size_t> uniformIdx(0, numOfPoints - 1);
+    centroids.push_back(points.at(uniformIdx(gen)));
+    centroids.back().cluster = 0;
+
+    for (int i=1; i<k; i++) {
+        vector<double> dists(numOfPoints, DBL_MAX);
+        double totalDist = 0.0;
+        for (int p=0; p<numOfPoints; p++) {
+            for (const auto &centroid : centroids) {
+                double d = points[p].distance(centroid);
+                if (d < dists[p]) {
+                    dists[p] = d;
+                }
+            }
+            totalDist += dists[p];
+        }
+        size_t nextIdx = (totalDist == 0.0)
+            ? uniformIdx(gen)
+            : discrete_distribution<size_t>(dists.begin(), dists.end())(gen);
+        centroids.push_back(points.at(nextIdx));
         centroids.back().cluster = i;
     }
 
@@ -86,7 +113,9 @@ void kMeansClustering(vector<Point> &points, int epochs, int k) {
     for (int e=0; e<epochs; e++) {
 
         // 2. assign points to a cluster
+        bool changed = false;
         for (auto &point : points) {
+            int prevCluster = point.cluster;
             point.minDistance = DBL_MAX;
             for (int c=0; c<centroids.size(); c++) {
                 double distance = point.distance(centroids[c]);
@@ -95,6 +124,13 @@ void kMeansClustering(vector<Point> &points, int epochs, int k) {
                     point.cluster = c;
                 }
             }
+            if (point.cluster != prevCluster) {
+                changed = true;
+            }
+        }
+        if (!changed) {
+            cout << "converged at epoch " << e << endl;
+            break;
         }
 
         // 3. redefine centroids
@@ -107,8 +143,19 @@ void kMeansClustering(vector<Point> &points, int epochs, int k) {
             sumYOfEachCluster[point.cluster] += point.y;
         }
         for (int i=0; i<centroids.size(); i++) {
-            centroids[i].x = (sizeOfEachCluster[i] == 0) ? 0 : sumXOfEachCluster[i] / sizeOfEachCluster[i];
-            centroids[i].y = (sizeOfEachCluster[i] == 0) ? 0 : sumYOfEachCluster[i] / sizeOfEachCluster[i];
+            if (sizeOfEachCluster[i] == 0) {
+                int farthestIdx = 0;
+                for (int p=1; p<numOfPoints; p++) {
+                    if (points[p].minDistance > points[farthestIdx].minDistance) {
+                        farthestIdx = p;
+                    }
+                }
+                centroids[i].x = points[farthestIdx].x;
+                centroids[i].y = points[farthestIdx].y;
+            } else {
+                centroids[i].x = sumXOfEachCluster[i] / sizeOfEachCluster[i];
+                centroids[i].y = sumYOfEachCluster[i] / sizeOfEachCluster[i];
+            }
         }
 
         // 4. write to a file
@@ -141,5 +188,5 @@ int main() {
     //     {51, 66}, {52, 63}, {55, 58}, {53, 23}, {55, 58}, {53, 23}, {55, 14}, {61, 8}, {64, 19}, {69, 7}, {72, 24}
     // };
 
-    kMeansClustering(points, 5, 6);
+    kMeansClustering(points, 100, 6);
 }
