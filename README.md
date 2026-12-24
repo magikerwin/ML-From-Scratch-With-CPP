@@ -117,11 +117,24 @@ python3 scripts/generate_plots.py
 
 If `build/export_plot_data` is already built via CMake, `generate_plots.py` reuses it directly; otherwise it compiles `scripts/export_plot_data.cpp` with `g++ -std=c++17 -O2` into a temporary directory.
 
+## Benchmarks
+
+Single-threaded comparison against vectorized NumPy (OpenBLAS 1T) and pure Python across 7 shared-CSV workloads (`g++ 13.3.0 -O3`, `Python 3.12.3`, `NumPy 1.26.4`, median of 5 runs):
+
+- **9×–131× faster than pure Python** across every workload (`matmul`, `kmeans`, `knn`, `logistic_sgd`, `random_forest`, `mlp_adam`, `matrix_factorization`).
+- **5.9×–250× faster than OpenBLAS NumPy** on online SGD, tree recursion, clustering, and small-batch neural updates (`matrix_factorization` 250×, `logistic_sgd` 31.0×, `kmeans` 21.8×, `random_forest` 15.7×, `mlp_adam` 5.9×).
+- **OpenBLAS leads on dense GEMM** (`0.30 ms` vs. `1.92 ms` on `160 × 160` `matmul`) and ties on vectorized `knn` (`12.81 ms` vs. `13.79 ms`).
+
+![C++17 vs NumPy vs Pure Python benchmarks](./docs/images/benchmarks.png)
+
+See [`benchmarks/README.md`](./benchmarks/README.md) for the full table, environment details, and reproduction commands.
+
 ## Repository Structure
 
 ```text
 ML-From-Scratch-With-CPP/
 ├── include/ml/              # Shared header-only core (Matrix, CSV, metrics, preprocessing, optimizers)
+├── benchmarks/              # C++17 (-O3) vs NumPy (OpenBLAS 1T) vs Pure Python suite & results
 ├── data/                    # Benchmark CSV datasets (moons.csv, blobs_3class.csv, ratings.csv)
 ├── docs/images/             # Generated visual plots embedded in READMEs
 ├── scripts/                 # C++ plot data exporter & Matplotlib figure scripts
