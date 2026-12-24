@@ -59,3 +59,7 @@ prob: 0.99998, pred: 1, gt: 1
 prob: 1, pred: 1, gt: 1
 prob: 0.996106, pred: 1, gt: 1
 ```
+
+## Visualizations
+
+![Decision boundaries on moons.csv](../docs/images/moons_decision_boundaries.png)

@@ -59,3 +59,11 @@ depth: 1, featureIdx: 0, threshold: 4.5
 depth: 2, value: 16
 depth: 2, value: 25
 ```
+
+## Visualizations
+
+![Decision boundaries on moons.csv](../docs/images/moons_decision_boundaries.png)
+
+![3-class decision boundaries on blobs_3class.csv](../docs/images/blobs_decision_boundaries.png)
+
+![Linear and non-linear regression comparisons](../docs/images/regression_fits.png)

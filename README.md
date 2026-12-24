@@ -86,12 +86,45 @@ int main() {
 }
 ```
 
+## Visualizations
+
+All figures below are generated directly from the C++17 implementations via [`scripts/export_plot_data.cpp`](./scripts/export_plot_data.cpp) and Matplotlib:
+
+### Decision Boundaries (`moons.csv` & `blobs_3class.csv`)
+
+![Decision boundaries on moons.csv](./docs/images/moons_decision_boundaries.png)
+
+![3-class decision boundaries on blobs_3class.csv](./docs/images/blobs_decision_boundaries.png)
+
+### Optimizers (`SGD`, `SGD+Momentum`, `RMSProp`, `Adam`, `AdamW`)
+
+![Optimizer trajectories and loss curves](./docs/images/optimizer_curves.png)
+
+### Linear & Non-Linear Regression
+
+![Linear and non-linear regression comparisons](./docs/images/regression_fits.png)
+
+### 2D CNN Training Curves & Learned Filters
+
+![2D CNN training curves and learned 3x3 filters](./docs/images/cnn_training_and_filters.png)
+
+### Regenerate Plots
+
+```bash
+pip install -r scripts/requirements.txt
+python3 scripts/generate_plots.py
+```
+
+If `build/export_plot_data` is already built via CMake, `generate_plots.py` reuses it directly; otherwise it compiles `scripts/export_plot_data.cpp` with `g++ -std=c++17 -O2` into a temporary directory.
+
 ## Repository Structure
 
 ```text
 ML-From-Scratch-With-CPP/
 ├── include/ml/              # Shared header-only core (Matrix, CSV, metrics, preprocessing, optimizers)
 ├── data/                    # Benchmark CSV datasets (moons.csv, blobs_3class.csv, ratings.csv)
+├── docs/images/             # Generated visual plots embedded in READMEs
+├── scripts/                 # C++ plot data exporter & Matplotlib figure scripts
 ├── tests/                   # 16 CTest suites (unit, convergence, gradient checks, held-out eval)
 ├── SimpleLinearReg/         # Closed-form ordinary least squares
 ├── MultiVarLinearRegWithSGD/# Multivariate linear regression with shuffled SGD / Optimizer

@@ -40,3 +40,11 @@ ctest --test-dir build -R test_knn --output-on-failure
 classification input: {2.78108, 2.55054}, prediction: 0
 regression input: {1.5}, prediction: 3
 ```
+
+## Visualizations
+
+![Decision boundaries on moons.csv](../docs/images/moons_decision_boundaries.png)
+
+![3-class decision boundaries on blobs_3class.csv](../docs/images/blobs_decision_boundaries.png)
+
+![Linear and non-linear regression comparisons](../docs/images/regression_fits.png)

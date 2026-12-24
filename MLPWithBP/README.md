@@ -41,7 +41,7 @@ For a single sample across layers with sizes `s₀, s₁, ..., s_L`:
 - `void fit(const std::vector<std::vector<double>>& X, const std::vector<std::vector<double>>& y, const Optimizer& optimizer_template, std::size_t epochs, std::size_t batch_size = 1, bool shuffle = true)`
 - `std::vector<double> predict(const std::vector<double>& x) const`
 - `std::vector<std::vector<double>> predict(const std::vector<std::vector<double>>& X) const`
-- `double last_loss() const`, `void print_weights(std::ostream& os = std::cout) const`
+- `double last_loss() const`, `const std::vector<double>& loss_history() const`, `void print_weights(std::ostream& os = std::cout) const`
 
 ## Build, Run & Test
 
@@ -77,3 +77,9 @@ pred: 0.891429, gt: 1
 pred: 0.8821, gt: 1
 pred: 0.885701, gt: 1
 ```
+
+## Visualizations
+
+![Decision boundaries on moons.csv](../docs/images/moons_decision_boundaries.png)
+
+![3-class decision boundaries on blobs_3class.csv](../docs/images/blobs_decision_boundaries.png)

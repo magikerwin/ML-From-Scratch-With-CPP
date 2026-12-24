@@ -44,3 +44,11 @@ ctest --test-dir build -R test_random_forest --output-on-failure
 RandomForestClassifier test pred = 1 (expected 1)
 RandomForestRegressor pred(3, 1.5) = 9.15 (expected ~9)
 ```
+
+## Visualizations
+
+![Decision boundaries on moons.csv](../docs/images/moons_decision_boundaries.png)
+
+![3-class decision boundaries on blobs_3class.csv](../docs/images/blobs_decision_boundaries.png)
+
+![Linear and non-linear regression comparisons](../docs/images/regression_fits.png)

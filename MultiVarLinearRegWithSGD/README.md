@@ -53,3 +53,7 @@ pred: 9.00057, gt: 9
 pred: 13.9994, gt: 14
 pred: 12.9994, gt: 13
 ```
+
+## Visualizations
+
+![Linear and non-linear regression comparisons](../docs/images/regression_fits.png)

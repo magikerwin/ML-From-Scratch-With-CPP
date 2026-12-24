@@ -53,3 +53,7 @@ pred: 1, gt: 1
 pred: 1, gt: 1
 pred: 1, gt: 1
 ```
+
+## Visualizations
+
+![Decision boundaries on moons.csv](../docs/images/moons_decision_boundaries.png)

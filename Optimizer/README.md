@@ -59,6 +59,10 @@ Adam final params = {1, -2}
 AdamW final params = {1, -2}
 ```
 
+## Visualizations
+
+![Optimizer trajectories and loss curves](../docs/images/optimizer_curves.png)
+
 ## Reference
 
 * https://towardsdatascience.com/how-to-implement-an-adam-optimizer-from-scratch-76e7b217f1cc

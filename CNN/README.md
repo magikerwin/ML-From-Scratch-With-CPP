@@ -49,6 +49,7 @@ All backward gradients (`Conv2D` `dW`, `db`, `dInput` and `MaxPool2D` `dInput`) 
 - `ml::SimpleCNN(in_channels, in_height, in_width, num_filters, kernel_size, pool_size, num_classes, seed = 42)`:
   - `fit(X, y, optimizer_template, epochs, batch_size = 4, shuffle = true)`
   - `predict_proba(input)`, `predict(input)`, `predict(X)`, `last_loss()`
+  - `loss_history()`, `accuracy_history()`, `conv()` (exposes `out_channels()`, `kernel_size()`, `weights()`)
 
 ## Build, Run & Test
 
@@ -62,3 +63,7 @@ ctest --test-dir build -R test_cnn --output-on-failure
 ```text
 final loss = 0.001709, train accuracy = 16/16
 ```
+
+## Visualizations
+
+![2D CNN training curves and learned 3x3 filters](../docs/images/cnn_training_and_filters.png)

@@ -43,3 +43,7 @@ ctest --test-dir build -R test_simple_linear_reg --output-on-failure
 coefficients = {0.4, 0.8}
 rmse = 0.69282
 ```
+
+## Visualizations
+
+![Linear and non-linear regression comparisons](../docs/images/regression_fits.png)
