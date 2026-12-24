@@ -11,12 +11,16 @@ knn algorithm:
 #include <climits>
 #include <cmath>
 #include <algorithm>
+#include <stdexcept>
 
 using namespace std;
 
-double euclideanDistance(vector<double> data1, vector<double> data2) {
+double euclideanDistance(
+    const vector<double> &data1,
+    const vector<double> &data2,
+    size_t numFeatures) {
     double distance = 0;
-    for (int i=0; i<data1.size(); i++) {
+    for (size_t i=0; i<numFeatures; i++) {
         distance += pow(data1[i] - data2[i], 2);
     }
     return sqrt(distance);
@@ -24,12 +28,17 @@ double euclideanDistance(vector<double> data1, vector<double> data2) {
 
 vector<int> getNeighbors(
     const vector<vector<double>> &trainSet, 
-    const vector<double> testData, int numOfNeighbors) {
+    const vector<double> &testData, int numOfNeighbors) {
     
+    size_t numOfFeatures = trainSet[0].size() - 1;
+    if (testData.size() < numOfFeatures) {
+        throw invalid_argument("testData has fewer features than trainSet");
+    }
+
     // calculate distance
     vector<pair<double, int>> distIdxPairs(trainSet.size());
     for (int i=0; i<trainSet.size(); i++) {
-        distIdxPairs[i].first = euclideanDistance(trainSet[i], testData);
+        distIdxPairs[i].first = euclideanDistance(trainSet[i], testData, numOfFeatures);
         distIdxPairs[i].second = i;
     }    
     
@@ -47,7 +56,7 @@ vector<int> getNeighbors(
 
 double predict(
     const vector<vector<double>> &trainSet, 
-    const vector<double> testData, int numOfNeighbors) {
+    const vector<double> &testData, int numOfNeighbors) {
     
     // get k nearest neighbors
     auto neighbors = getNeighbors(trainSet, testData, numOfNeighbors);
@@ -55,7 +64,7 @@ double predict(
     // count frequency
     unordered_map<double, int> counter;
     for (int neighbor : neighbors) {
-        double label = trainSet[neighbor][2];
+        double label = trainSet[neighbor].back();
         if (counter.count(label) == 0) {
             counter[label] = 0;
         } else {
@@ -91,9 +100,10 @@ int main() {
         {7.673756466,3.508563011,1}
     };
     
-    double prediciton = predict(trainSet, trainSet[0], 3);
+    vector<double> testData = {2.7810836, 2.550537003};
+    double prediciton = predict(trainSet, testData, 3);
     cout << "input: {" 
-        << trainSet[0][0] << ", " << trainSet[0][1] 
+        << testData[0] << ", " << testData[1] 
         << "}, prediction: " << prediciton << endl;
     
 }
