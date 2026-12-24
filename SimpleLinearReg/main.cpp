@@ -8,12 +8,13 @@ Simple linear regression algorithm:
 
 Note: 
 sum(y_i - y_mean) = sum(y_i) - sum(y_mean) = 0
-sum((x_i - x_mean) * (y_i * y_mean)) = sum(x_i * (y_i * y_mean))
+sum((x_i - x_mean) * (y_i - y_mean)) = sum(x_i * (y_i - y_mean))
 */
 
 #include <iostream>
 #include <vector>
 #include <cmath>
+#include <stdexcept>
 
 using namespace std;
 
@@ -45,22 +46,10 @@ double getCovariance(vector<double> valuesA, vector<double> valuesB) {
 }
 
 vector<double> getCoefficients(const vector<vector<double>> &dataset) {
-    // get xs and ys
-    vector<double> xs;
-    vector<double> ys;
-    for (auto pair : dataset) {
-        xs.push_back(pair[0]);
-        ys.push_back(pair[1]);
+    if (dataset.empty()) {
+        throw invalid_argument("dataset must not be empty");
     }
-    
-    // calculate coefficients
-    double b1 = getCovariance(xs, ys) / getVariance(xs);
-    double b0 = getMean(ys) - b1 * getMean(xs);
-    
-    return {b0, b1};
-}
 
-vector<double> myGetCoefficients(const vector<vector<double>> &dataset) {
     // get xs and ys
     vector<double> xs;
     vector<double> ys;
@@ -70,16 +59,11 @@ vector<double> myGetCoefficients(const vector<vector<double>> &dataset) {
     }
     
     // calculate coefficients
-    double numeratro = 0;
-    for (int i=0; i<dataset.size(); i++) {
-        numeratro += dataset[i][0] * (ys[i] - getMean(ys));
+    double varX = getVariance(xs);
+    if (varX == 0.0) {
+        throw invalid_argument("variance of x must be non-zero");
     }
-    double denuminator = 0;
-    for (int i=0; i<dataset.size(); i++) {
-        denuminator += dataset[i][0] * (xs[i] - getMean(xs));
-    }
-    
-    double b1 = numeratro / denuminator;
+    double b1 = getCovariance(xs, ys) / varX;
     double b0 = getMean(ys) - b1 * getMean(xs);
     
     return {b0, b1};
