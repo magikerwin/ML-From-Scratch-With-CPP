@@ -6,82 +6,39 @@ Multivariate linear regression with SGD algorithm:
     1.2 get loss
     1.3 update weights and bias
         -- bias = bias - lr * (y_hat - y)
-        -- weights = weight - lr * (y_hat - y) * x
-2. make predicitons
+        -- weight_j = weight_j - lr * (y_hat - y) * x_j
+2. make predictions
 */
 
-#include <vector>
+#include "multivar_linear_regression.hpp"
+
 #include <iostream>
-#include <cmath>
-
-using namespace std;
-
-double predict(
-    const vector<double> &xs, 
-    const vector<double> &coefficents) {
-    
-    double prediction = coefficents[0];
-    for (int i=0; i<xs.size(); i++) {
-        prediction += coefficents[i+1] * xs[i];
-    }
-    return prediction;
-}
-
-vector<double> estimateCoefficientsWithSGD(
-    const vector<vector<double>> &trainSet, 
-    const double lr, const int numOfEpochs) {
-    
-    // init weights
-    int numOfCoefficents = (trainSet[0].size() - 1) + 1;
-    vector<double> coefficents(numOfCoefficents, 0);
-    
-    for (int e=0; e<numOfEpochs; e++) {
-        double sumOfError = 0;
-        for (const auto &row : trainSet) {
-            vector<double> x(row.begin(), row.end() - 1);
-            double label = row.back();
-            double prediction = predict(x, coefficents);
-            double error = pow(label - prediction, 2);
-            sumOfError += error;
-            
-            // update
-            //// bias = bias - lr * (y_hat - y)
-            coefficents[0] = coefficents[0] - lr * (prediction - label);
-            //// weights = weight - lr * (y_hat - y) * x
-            for (int i=1; i<numOfCoefficents; i++) {
-                coefficents[i] = coefficents[i] - lr * (prediction - label) * x[i-1];
-            }
-        }
-        
-        cout << "epoch: " << e
-            << ", error: " << sumOfError << endl;
-    }
-    
-    return coefficents;
-}
+#include <vector>
 
 int main() {
-    
     // y = 1 + 2*x1 + 3*x2
-    vector<vector<double>> trainSet = {
-        {1, 1, 6},
-        {2, 1, 8},
-        {1, 2, 9},
-        {2, 3, 14},
-        {3, 2, 13}
+    const std::vector<std::vector<double>> X_train = {
+        {1.0, 1.0},
+        {2.0, 1.0},
+        {1.0, 2.0},
+        {2.0, 3.0},
+        {3.0, 2.0},
     };
-    
-    double lr = 0.01;
-    int numOfEpochs = 1000;
-    vector<double> coefficents = estimateCoefficientsWithSGD(trainSet, lr, numOfEpochs);
-    cout << "coefficents = {";
-    for (size_t i=0; i<coefficents.size(); i++) {
-        cout << (i > 0 ? ", " : "") << coefficents[i];
+    const std::vector<double> y_train = {6.0, 8.0, 9.0, 14.0, 13.0};
+
+    ml::MultiVarLinearRegressionSGD model(0.01, 1000);
+    model.fit(X_train, y_train);
+
+    std::cout << "loss = " << model.last_loss() << '\n';
+    std::cout << "coefficients = {" << model.bias();
+    for (double w : model.weights()) {
+        std::cout << ", " << w;
     }
-    cout << "}" << endl;
-    
-    for (const auto &row : trainSet) {
-        vector<double> x(row.begin(), row.end() - 1);
-        cout << "pred: " << predict(x, coefficents) << ", gt: " << row.back() << endl;
+    std::cout << "}\n";
+
+    const std::vector<double> preds = model.predict(X_train);
+    for (std::size_t i = 0; i < preds.size(); ++i) {
+        std::cout << "pred: " << preds[i] << ", gt: " << y_train[i] << '\n';
     }
+    return 0;
 }
