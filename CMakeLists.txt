@@ -9,7 +9,12 @@ option(ML_WERROR "Treat compiler warnings as errors" OFF)
 option(ML_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
 add_library(ml_compile_options INTERFACE)
-target_include_directories(ml_compile_options INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(
+    ml_compile_options
+    INTERFACE
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(ml_compile_options INTERFACE -Wall -Wextra -Wpedantic)
@@ -53,6 +58,7 @@ include(CTest)
 
 if(BUILD_TESTING)
     foreach(test_name
+        test_matrix
         test_simple_linear_reg
         test_multivar_linear_reg
         test_logistic_reg
