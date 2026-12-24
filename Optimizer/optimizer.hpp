@@ -1,6 +1,8 @@
 #ifndef ML_OPTIMIZER_HPP
 #define ML_OPTIMIZER_HPP
 
+#include "ml/optimizers.hpp"
+
 #include <cmath>
 #include <cstddef>
 #include <stdexcept>
