@@ -1,9 +1,10 @@
-CC=g++
+CXX=g++
+CXXFLAGS=-std=c++17 -O2 -Wall -Wextra -Wpedantic
 
 all: main
 
-main: main.cpp
-	$(CC) main.cpp -o main
+main: main.cpp logistic_regression.hpp
+	$(CXX) $(CXXFLAGS) main.cpp -o main
 
 run: main
 	./main
