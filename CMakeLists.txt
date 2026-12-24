@@ -57,9 +57,19 @@ if(BUILD_TESTING)
         test_multivar_linear_reg
         test_logistic_reg
         test_optimizer
+        test_knn
+        test_kmeans
+        test_decision_tree
+        test_perceptron
+        test_mlp
     )
         add_executable(${test_name} tests/${test_name}.cpp)
         target_link_libraries(${test_name} PRIVATE ml_compile_options)
         add_test(NAME ${test_name} COMMAND ${test_name})
     endforeach()
+
+    target_compile_definitions(
+        test_kmeans
+        PRIVATE ML_KMEANS_CSV="${CMAKE_CURRENT_SOURCE_DIR}/k-means/mall_customers.csv"
+    )
 endif()
