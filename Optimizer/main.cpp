@@ -23,8 +23,8 @@ public:
     }
 
     void update(int t, float &weight, float dWeight) {
-        // 2. calculate moving averate
-        mMovingAvg = mMomentum * mMovingAvg + (1 - mMovingAvg) * dWeight;
+        // 2. calculate moving average
+        mMovingAvg = mMomentum * mMovingAvg + (1 - mMomentum) * dWeight;
         // 3. bias correction
         float correctedMovingAvg = mMovingAvg / (1 - pow(mMomentum, t));
         // 4. update weights
