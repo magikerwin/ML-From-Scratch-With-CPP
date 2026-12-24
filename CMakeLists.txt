@@ -59,6 +59,7 @@ include(CTest)
 if(BUILD_TESTING)
     foreach(test_name
         test_matrix
+        test_csv_metrics
         test_simple_linear_reg
         test_multivar_linear_reg
         test_logistic_reg
@@ -76,6 +77,10 @@ if(BUILD_TESTING)
 
     target_compile_definitions(
         test_kmeans
+        PRIVATE ML_KMEANS_CSV="${CMAKE_CURRENT_SOURCE_DIR}/k-means/mall_customers.csv"
+    )
+    target_compile_definitions(
+        test_csv_metrics
         PRIVATE ML_KMEANS_CSV="${CMAKE_CURRENT_SOURCE_DIR}/k-means/mall_customers.csv"
     )
 endif()
