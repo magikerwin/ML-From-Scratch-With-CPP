@@ -44,11 +44,11 @@ double giniIndex(const vector<vector<vector<double>>> &groups, vector<double> cl
         if (size == 0) continue; // avoid divide by zero
         
         double score = 1.0; // 1 - p_1^2 - p_2^2 - ... - - p_N^2
-        for (int classIdx : classes) {
+        for (double classLabel : classes) {
             double count = 0;
             for (auto instance : group) {
                 double label = instance[instance.size() - 1];
-                if (label == classIdx) count++;
+                if (label == classLabel) count++;
             }
             double p = count / size;
             score -= p * p;
@@ -84,7 +84,8 @@ struct Node {
     
     unique_ptr<Node> left;
     unique_ptr<Node> right;
-    double label = -1;
+    bool isLeaf = false;
+    double label = 0.0;
 };
 
 unique_ptr<Node> getSplit(const vector<vector<double>> &dataset) {
@@ -122,6 +123,7 @@ unique_ptr<Node> getSplit(const vector<vector<double>> &dataset) {
 
 // Create a terminal node value, and it will return most common output value
 double toTerminal(const vector<vector<double>> &group) {
+    if (group.empty()) return 0.0;
     unordered_map<double, int> counter;
     for (auto data : group) {
         double label = data[data.size()-1];
@@ -133,7 +135,7 @@ double toTerminal(const vector<vector<double>> &group) {
     }
     
     int maxCount = 0;
-    double targetLabel;
+    double targetLabel = 0.0;
     for (auto item : counter) {
         if (item.second > maxCount) {
             maxCount = item.second;
@@ -151,26 +153,24 @@ void split(Node* currNode, int maxDepth, int minSize, int depth) {
     
     // check for a no split
     if (leftGroup.empty() || rightGroup.empty()) {
-        if (leftGroup.empty()) {
-            currNode->right = make_unique<Node>();
-            currNode->right->label = toTerminal(rightGroup);
-        } else {
-            currNode->left = make_unique<Node>();
-            currNode->left->label = toTerminal(leftGroup);
-        }
+        currNode->isLeaf = true;
+        currNode->label = toTerminal(leftGroup.empty() ? rightGroup : leftGroup);
         return;
     }
     // check for max depth
     if (depth >= maxDepth) {
         currNode->left = make_unique<Node>();
+        currNode->left->isLeaf = true;
         currNode->left->label = toTerminal(leftGroup);
         currNode->right = make_unique<Node>();
+        currNode->right->isLeaf = true;
         currNode->right->label = toTerminal(rightGroup);
         return;
     }
     // process left child
     if (leftGroup.size() <= minSize) {
         currNode->left = make_unique<Node>();
+        currNode->left->isLeaf = true;
         currNode->left->label = toTerminal(leftGroup);
     } else {
         currNode->left = getSplit(leftGroup);
@@ -179,6 +179,7 @@ void split(Node* currNode, int maxDepth, int minSize, int depth) {
     // process right child
     if (rightGroup.size() <= minSize) {
         currNode->right = make_unique<Node>();
+        currNode->right->isLeaf = true;
         currNode->right->label = toTerminal(rightGroup);
     } else {
         currNode->right = getSplit(rightGroup);
@@ -198,7 +199,7 @@ unique_ptr<Node> buildTree(
 void printTree(const Node* root, int depth) {
     if (root == nullptr) return;
     
-    if (root->label != -1) {
+    if (root->isLeaf) {
         cout << "depth: " << depth
             << ", label: " << root->label << endl;
     } else {
@@ -213,7 +214,7 @@ void printTree(const Node* root, int depth) {
 
 double predict(const Node* currNode, vector<double> data) {
     
-    if (currNode->label != -1) return currNode->label;
+    if (currNode->isLeaf) return currNode->label;
     
     double featureValue = data[currNode->featureIdx];
     if (featureValue < currNode->featureValue) {
@@ -243,7 +244,7 @@ int main() {
         {6.642287351,3.319983761,1}
     };
     
-    auto root = buildTree(dataset, 1, 1);
+    auto root = buildTree(dataset, 3, 1);
     
     printTree(root.get(), 0);
     
