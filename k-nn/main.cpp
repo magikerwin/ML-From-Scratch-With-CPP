@@ -65,16 +65,12 @@ double predict(
     unordered_map<double, int> counter;
     for (int neighbor : neighbors) {
         double label = trainSet[neighbor].back();
-        if (counter.count(label) == 0) {
-            counter[label] = 0;
-        } else {
-            counter[label]++;
-        }
+        counter[label]++;
     }
     
     // find max count
-    int maxCount = INT_MIN;
-    int prediction = -1;
+    int maxCount = 0;
+    double prediction = -1;
     for (auto item : counter) {
         if (item.second > maxCount) {
             maxCount = item.second;
