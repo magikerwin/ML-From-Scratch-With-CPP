@@ -27,11 +27,11 @@ iterations {
 using namespace std;
 
 struct Point {
-    int x, y;
+    double x, y;
     int cluster;
     double minDistance;
 
-    Point(int _x, int _y) {
+    Point(double _x, double _y) {
         x = _x;
         y = _y;
         cluster = -1;
@@ -58,9 +58,9 @@ vector<Point> readCSV(string path) {
         getline(lineStream, bit, ',');
         getline(lineStream, bit, ',');
         getline(lineStream, bit, ',');
-        x = stof(bit);
+        x = stod(bit);
         getline(lineStream, bit, '\n');
-        y = stof(bit);
+        y = stod(bit);
         
         points.push_back(Point(x, y));
     }
