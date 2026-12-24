@@ -82,6 +82,7 @@ if(BUILD_TESTING)
         test_random_forest
         test_collaborative_filtering
         test_cnn
+        test_datasets_eval
     )
         add_executable(${test_name} tests/${test_name}.cpp)
         target_link_libraries(${test_name} PRIVATE ml_compile_options)
@@ -95,5 +96,9 @@ if(BUILD_TESTING)
     target_compile_definitions(
         test_csv_metrics
         PRIVATE ML_KMEANS_CSV="${CMAKE_CURRENT_SOURCE_DIR}/k-means/mall_customers.csv"
+    )
+    target_compile_definitions(
+        test_datasets_eval
+        PRIVATE ML_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
     )
 endif()
