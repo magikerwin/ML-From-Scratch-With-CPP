@@ -80,25 +80,28 @@ float getGradient(float x) {
     return 2*x - 2;
 }
 
-int main() {
+template <typename Opt>
+void runOptimizer(const char *name, Opt &opt, float tol = 1e-6f, int maxIters = 10000) {
     float weight = 0;
     int t = 1;
-    AdamOptimizer opt(0.01);
-    // SGDOptimizer opt(0.01);
 
-    while (true) {
+    while (t <= maxIters) {
         float dWeight = getGradient(weight);
-
         float previousWeight = weight;
         opt.update(t, weight, dWeight);
-        if (previousWeight == weight) {
-            cout << "converged!" << endl;
-            break;
-        } else {
-            cout << "iter: " << t << ", weight = " << weight << endl;
-            t++;
+        if (fabs(weight - previousWeight) < tol) {
+            cout << name << " converged at iter " << t << ", weight = " << weight << endl;
+            return;
         }
-
-        if (t > 10000) break;
+        t++;
     }
+    cout << name << " stopped at iter " << maxIters << ", weight = " << weight << endl;
+}
+
+int main() {
+    AdamOptimizer adam(0.01f);
+    SGDOptimizer sgd(0.01f);
+
+    runOptimizer("AdamOptimizer", adam);
+    runOptimizer("SGDOptimizer", sgd);
 }
