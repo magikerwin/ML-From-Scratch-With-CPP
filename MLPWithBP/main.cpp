@@ -15,11 +15,14 @@
 #include <unordered_map>
 #include <cassert>
 #include <cmath>
+#include <random>
 
 using namespace std;
 
 double getUniformRandom() {
-    return 2 * ((double)rand() / RAND_MAX) - 1;
+    static mt19937 gen(42);
+    static uniform_real_distribution<double> dist(-1.0, 1.0);
+    return dist(gen);
 }
 
 vector<vector<double>> getRandomWeights(int numOfInputs, int numOfOutputs) {
@@ -87,7 +90,7 @@ public:
     void backPropagate(vector<double>);
     void updateWeights(double learningRate);
     void train(const vector<vector<vector<double>>> &dataset, double learningRate, int numOfEpochs);
-    void predict(vector<double>);
+    vector<double> predict(const vector<double> &inputs);
 
 private:
     int mNumOfInputs;
@@ -213,6 +216,11 @@ void Network::train(
     }
 }
 
+vector<double> Network::predict(const vector<double> &inputs) {
+    forwardPropagate(inputs);
+    return mCaches["L2"];
+}
+
 int main () {
     
     Network net(2, 3, 1);
@@ -233,4 +241,10 @@ int main () {
         {{-1, -11}, {1}},
     };
     net.train(dataset, 0.5, 20);
+
+    cout << "predictions:" << endl;
+    for (const auto &data : dataset) {
+        auto pred = net.predict(data[0]);
+        cout << "pred: " << pred[0] << ", gt: " << data[1][0] << endl;
+    }
 }
