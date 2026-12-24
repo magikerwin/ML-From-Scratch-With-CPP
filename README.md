@@ -19,6 +19,22 @@ Most of the machine learning implementations are based on python, and I hope to 
 - [ ] convolutional neural network
 - [ ] collaborative filtering
 
+## Build & Test
+
+Using CMake (C++17) and CTest:
+
+```bash
+cmake -B build -DML_WERROR=ON -DML_ENABLE_SANITIZERS=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+To build and run an individual algorithm demo via its Makefile:
+
+```bash
+make -C k-means run
+```
+
 ## Reference
 * https://machinelearningmastery.com/machine-learning-algorithms-from-scratch/
 * https://github.com/eriklindernoren/ML-From-Scratch
