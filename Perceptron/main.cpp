@@ -1,7 +1,7 @@
 /*
 perceptron algorithm:
 
-loss: L2 norm
+update rule: Rosenblatt perceptron update on misclassified samples
 activation: 0/1
 
 1. get loss
@@ -37,7 +37,7 @@ vector<double> train(
             double pred = predict(data, weights);
             sumOfError += pow(label - pred, 2);
             
-            // dL/db = dL/dy_hat * dy_hat/dz * dz/db
+            // Perceptron update: w <- w + lr * (label - pred) * x (no-op when pred == label)
             weights[0] = weights[0] - lr * (pred - label);
             for (int i=1; i<weights.size(); i++) {
                 weights[i] = weights[i] - lr * (pred - label) * data[i-1];
