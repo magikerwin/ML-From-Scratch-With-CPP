@@ -1,11 +1,10 @@
 /*
 MLP with Backpropagation:
-
-1. Initialize Weights
-2. Forward-Propagate
-3. Backpropagate Error
-4. Update Weights
-5. Predict
+- Arbitrary depth layers backed by ml::Matrix
+- Activations: Sigmoid, ReLU, Tanh, Softmax, Linear
+- Losses: MSE, CrossEntropy
+- Initialization: Xavier/Glorot and He
+- Mini-batch training with shared ml::Optimizer implementations
 */
 
 #include "mlp.hpp"

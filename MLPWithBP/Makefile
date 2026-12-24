@@ -1,9 +1,9 @@
 CXX=g++
-CXXFLAGS=-std=c++17 -O2 -Wall -Wextra -Wpedantic
+CXXFLAGS=-std=c++17 -O2 -Wall -Wextra -Wpedantic -I../include
 
 all: main
 
-main: main.cpp mlp.hpp
+main: main.cpp mlp.hpp ../include/ml/matrix.hpp ../include/ml/optimizers.hpp
 	$(CXX) $(CXXFLAGS) main.cpp -o main
 
 run: main
