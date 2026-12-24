@@ -15,9 +15,14 @@ Most of the machine learning implementations are based on python, and I hope to 
 - [X] [perceptron](./Perceptron)
 - [X] [MLP with backpropagation](./MLPWithBP)
 - [X] [optimizer (SGD, Adam)](./Optimizer)
-- [ ] random forest
-- [ ] convolutional neural network
-- [ ] collaborative filtering
+- [X] [random forest](./RandomForest)
+- [X] [convolutional neural network](./CNN)
+- [X] [collaborative filtering](./CollaborativeFiltering)
+
+## Structure
+* `include/ml/` — shared header-only core utilities (`Matrix`, CSV loader, `train_test_split`, `StandardScaler`, metrics, and vector/matrix optimizers)
+* `data/` — small deterministic benchmark CSV datasets (`moons.csv`, `blobs_3class.csv`, `ratings.csv`)
+* `tests/` — unit, gradient-check, convergence, and held-out evaluation tests run via CTest
 
 ## Build & Test
 
