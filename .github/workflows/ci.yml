@@ -14,7 +14,7 @@ jobs:
         compiler: [g++, clang++]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Configure CMake
         run: |
@@ -33,7 +33,7 @@ jobs:
       - name: Verify per-directory Makefiles
         if: matrix.compiler == 'g++'
         run: |
-          for dir in k-means k-nn RegressionTrees SimpleLinearReg MultiVarLinearRegWithSGD LogisticRegWithSGD Perceptron MLPWithBP Optimizer; do
+          for dir in k-means k-nn RegressionTrees SimpleLinearReg MultiVarLinearRegWithSGD LogisticRegWithSGD Perceptron MLPWithBP Optimizer RandomForest CollaborativeFiltering CNN; do
             make -C "$dir"
             make -C "$dir" clean
           done
