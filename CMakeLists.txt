@@ -60,6 +60,7 @@ if(BUILD_TESTING)
     foreach(test_name
         test_matrix
         test_csv_metrics
+        test_preprocessing
         test_simple_linear_reg
         test_multivar_linear_reg
         test_logistic_reg
