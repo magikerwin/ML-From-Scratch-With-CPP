@@ -1,0 +1,52 @@
+cmake_minimum_required(VERSION 3.16)
+project(MLFromScratchWithCPP LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(ML_WERROR "Treat compiler warnings as errors" OFF)
+option(ML_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+
+add_library(ml_compile_options INTERFACE)
+target_include_directories(ml_compile_options INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(ml_compile_options INTERFACE -Wall -Wextra -Wpedantic)
+    if(ML_WERROR)
+        target_compile_options(ml_compile_options INTERFACE -Werror)
+    endif()
+    if(ML_ENABLE_SANITIZERS)
+        target_compile_options(ml_compile_options INTERFACE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(ml_compile_options INTERFACE -fsanitize=address,undefined)
+    endif()
+endif()
+
+add_executable(simple_linear_reg SimpleLinearReg/main.cpp)
+target_link_libraries(simple_linear_reg PRIVATE ml_compile_options)
+
+add_executable(multivar_linear_reg MultiVarLinearRegWithSGD/main.cpp)
+target_link_libraries(multivar_linear_reg PRIVATE ml_compile_options)
+
+add_executable(logistic_reg LogisticRegWithSGD/main.cpp)
+target_link_libraries(logistic_reg PRIVATE ml_compile_options)
+
+add_executable(perceptron Perceptron/main.cpp)
+target_link_libraries(perceptron PRIVATE ml_compile_options)
+
+add_executable(knn k-nn/main.cpp)
+target_link_libraries(knn PRIVATE ml_compile_options)
+
+add_executable(kmeans k-means/main.cpp)
+target_link_libraries(kmeans PRIVATE ml_compile_options)
+
+add_executable(decision_tree RegressionTrees/main.cpp)
+target_link_libraries(decision_tree PRIVATE ml_compile_options)
+
+add_executable(mlp MLPWithBP/main.cpp)
+target_link_libraries(mlp PRIVATE ml_compile_options)
+
+add_executable(optimizer Optimizer/main.cpp)
+target_link_libraries(optimizer PRIVATE ml_compile_options)
+
+include(CTest)

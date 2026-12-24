@@ -36,3 +36,7 @@ main
 # Generated k-means iteration outputs
 points_iter_*.csv
 centroids_iter_*.csv
+
+# CMake build directories
+build/
+build-*/
