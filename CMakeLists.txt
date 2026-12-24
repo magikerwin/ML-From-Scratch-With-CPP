@@ -63,6 +63,13 @@ target_link_libraries(collaborative_filtering PRIVATE ml_compile_options)
 add_executable(cnn CNN/main.cpp)
 target_link_libraries(cnn PRIVATE ml_compile_options)
 
+add_executable(export_plot_data scripts/export_plot_data.cpp)
+target_link_libraries(export_plot_data PRIVATE ml_compile_options)
+target_compile_definitions(
+    export_plot_data
+    PRIVATE ML_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
+)
+
 include(CTest)
 
 if(BUILD_TESTING)
