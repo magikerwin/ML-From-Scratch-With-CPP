@@ -60,6 +60,9 @@ target_link_libraries(random_forest PRIVATE ml_compile_options)
 add_executable(collaborative_filtering CollaborativeFiltering/main.cpp)
 target_link_libraries(collaborative_filtering PRIVATE ml_compile_options)
 
+add_executable(cnn CNN/main.cpp)
+target_link_libraries(cnn PRIVATE ml_compile_options)
+
 include(CTest)
 
 if(BUILD_TESTING)
@@ -78,6 +81,7 @@ if(BUILD_TESTING)
         test_mlp
         test_random_forest
         test_collaborative_filtering
+        test_cnn
     )
         add_executable(${test_name} tests/${test_name}.cpp)
         target_link_libraries(${test_name} PRIVATE ml_compile_options)
