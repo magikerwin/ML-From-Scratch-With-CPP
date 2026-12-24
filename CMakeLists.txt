@@ -50,3 +50,16 @@ add_executable(optimizer Optimizer/main.cpp)
 target_link_libraries(optimizer PRIVATE ml_compile_options)
 
 include(CTest)
+
+if(BUILD_TESTING)
+    foreach(test_name
+        test_simple_linear_reg
+        test_multivar_linear_reg
+        test_logistic_reg
+        test_optimizer
+    )
+        add_executable(${test_name} tests/${test_name}.cpp)
+        target_link_libraries(${test_name} PRIVATE ml_compile_options)
+        add_test(NAME ${test_name} COMMAND ${test_name})
+    endforeach()
+endif()
