@@ -25,6 +25,7 @@ The Gini cost function is used which provides an indication of how pure the node
 #include <climits>
 #include <cfloat>
 #include <algorithm>
+#include <memory>
 
 using namespace std;
 
@@ -81,12 +82,12 @@ struct Node {
     double gini;
     vector<vector<vector<double>>> groups;
     
-    Node* left = nullptr;
-    Node* right = nullptr;
+    unique_ptr<Node> left;
+    unique_ptr<Node> right;
     double label = -1;
 };
 
-Node* getSplit(const vector<vector<double>> &dataset) {
+unique_ptr<Node> getSplit(const vector<vector<double>> &dataset) {
     int numOfFeatures = dataset[0].size() - 1;
     
     // get labels lists
@@ -101,7 +102,7 @@ Node* getSplit(const vector<vector<double>> &dataset) {
     
     // split groups by min gini
     double minGini = DBL_MAX;
-    Node* info = new Node;
+    auto info = make_unique<Node>();
     for (int featureIdx=0; featureIdx<numOfFeatures; featureIdx++) {
         for (auto data : dataset) {
             auto groups = splitGroups(featureIdx, data[featureIdx], dataset);
@@ -151,50 +152,50 @@ void split(Node* currNode, int maxDepth, int minSize, int depth) {
     // check for a no split
     if (leftGroup.empty() || rightGroup.empty()) {
         if (leftGroup.empty()) {
-            currNode->right = new Node;
+            currNode->right = make_unique<Node>();
             currNode->right->label = toTerminal(rightGroup);
         } else {
-            currNode->left = new Node;
+            currNode->left = make_unique<Node>();
             currNode->left->label = toTerminal(leftGroup);
         }
         return;
     }
     // check for max depth
     if (depth >= maxDepth) {
-        currNode->left = new Node;
+        currNode->left = make_unique<Node>();
         currNode->left->label = toTerminal(leftGroup);
-        currNode->right = new Node;
+        currNode->right = make_unique<Node>();
         currNode->right->label = toTerminal(rightGroup);
         return;
     }
     // process left child
     if (leftGroup.size() <= minSize) {
-        currNode->left = new Node;
+        currNode->left = make_unique<Node>();
         currNode->left->label = toTerminal(leftGroup);
     } else {
         currNode->left = getSplit(leftGroup);
-        split(currNode->left, maxDepth, minSize, depth+1);
+        split(currNode->left.get(), maxDepth, minSize, depth+1);
     }
     // process right child
     if (rightGroup.size() <= minSize) {
-        currNode->right = new Node;
+        currNode->right = make_unique<Node>();
         currNode->right->label = toTerminal(rightGroup);
     } else {
         currNode->right = getSplit(rightGroup);
-        split(currNode->right, maxDepth, minSize, depth+1);
+        split(currNode->right.get(), maxDepth, minSize, depth+1);
     }
 }
 
-Node* buildTree(
+unique_ptr<Node> buildTree(
     const vector<vector<double>> &dataset, 
     int maxDepth, int minSize) {
     
-    Node* root = getSplit(dataset);
-    split(root, maxDepth, minSize, 1);
+    auto root = getSplit(dataset);
+    split(root.get(), maxDepth, minSize, 1);
     return root;
 }
 
-void printTree(Node* root, int depth) {
+void printTree(const Node* root, int depth) {
     if (root == nullptr) return;
     
     if (root->label != -1) {
@@ -206,22 +207,22 @@ void printTree(Node* root, int depth) {
             << ", featureValue: " << root->featureValue << endl;
     }
     
-    printTree(root->left, depth+1);
-    printTree(root->right, depth+1);
+    printTree(root->left.get(), depth+1);
+    printTree(root->right.get(), depth+1);
 }
 
-double predict(Node* currNode, vector<double> data) {
+double predict(const Node* currNode, vector<double> data) {
     
     if (currNode->label != -1) return currNode->label;
     
     double featureValue = data[currNode->featureIdx];
     if (featureValue < currNode->featureValue) {
         if (currNode->left != nullptr) {
-            return predict(currNode->left, data);
+            return predict(currNode->left.get(), data);
         }
     } else {
         if (currNode->right != nullptr) {
-            return predict(currNode->right, data);
+            return predict(currNode->right.get(), data);
         }
     }
     return -1;
@@ -242,12 +243,12 @@ int main() {
         {6.642287351,3.319983761,1}
     };
     
-    Node* root = buildTree(dataset, 1, 1);
+    auto root = buildTree(dataset, 1, 1);
     
-    printTree(root, 0);
+    printTree(root.get(), 0);
     
     for (auto data : dataset) {
-        double pred = predict(root, data);
+        double pred = predict(root.get(), data);
         cout << "pred: " << pred << ", gt: " << data[data.size()-1] << endl;
     }
 }
