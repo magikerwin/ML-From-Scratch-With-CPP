@@ -1,8 +1,8 @@
 /*
 k-NN algorithm:
 
-1. get k nearest neighbors by squared Euclidean distance
-2. make predictions according to neighbors (classification: majority vote)
+1. select k nearest neighbors by squared Euclidean distance using std::nth_element
+2. make predictions (classification: majority vote, regression: mean)
 */
 
 #include "knn.hpp"
@@ -25,11 +25,18 @@ int main() {
     };
     const std::vector<double> y_train = {0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0};
 
-    ml::KNNClassifier model(3);
-    model.fit(X_train, y_train);
+    ml::KNNClassifier clf(3);
+    clf.fit(X_train, y_train);
 
     const std::vector<double> test_point = {2.7810836, 2.550537003};
-    std::cout << "input: {" << test_point[0] << ", " << test_point[1]
-              << "}, prediction: " << model.predict(test_point) << '\n';
+    std::cout << "classification input: {" << test_point[0] << ", " << test_point[1]
+              << "}, prediction: " << clf.predict(test_point) << '\n';
+
+    const std::vector<std::vector<double>> X_reg = {{0.0}, {1.0}, {2.0}, {3.0}, {4.0}};
+    const std::vector<double> y_reg = {0.0, 2.0, 4.0, 6.0, 8.0};
+    ml::KNNRegressor reg(2);
+    reg.fit(X_reg, y_reg);
+    std::cout << "regression input: {1.5}, prediction: "
+              << reg.predict(std::vector<double>{1.5}) << '\n';
     return 0;
 }

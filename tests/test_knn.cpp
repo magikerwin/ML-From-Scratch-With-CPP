@@ -52,5 +52,20 @@ int main() {
             model.fit({{0.0, 0.0}, {1.0, 0.0}, {2.0, 0.0}}, {0.0, 0.0, 1.0});
             CHECK_THROWS(std::invalid_argument, (void)model.predict(std::vector<double>{0.0}));
         }},
+        {"regressor_mean_prediction_and_validation", []() {
+            CHECK_THROWS(std::invalid_argument, ml::KNNRegressor(0));
+
+            ml::KNNRegressor reg(2);
+            CHECK_THROWS(std::logic_error, (void)reg.predict(std::vector<double>{1.0}));
+            CHECK_THROWS(std::invalid_argument, reg.fit({}, {}));
+            CHECK_THROWS(std::invalid_argument, reg.fit({{1.0}}, {2.0}));
+
+            const std::vector<std::vector<double>> X = {{0.0}, {1.0}, {2.0}, {10.0}};
+            const std::vector<double> y = {0.0, 2.0, 4.0, 20.0};
+            reg.fit(X, y);
+            CHECK_NEAR(reg.predict(std::vector<double>{1.4}), 3.0, 1e-12);
+            CHECK_NEAR(reg.predict(std::vector<double>{0.2}), 1.0, 1e-12);
+            CHECK_THROWS(std::invalid_argument, (void)reg.predict(std::vector<double>{1.0, 2.0}));
+        }},
     });
 }
