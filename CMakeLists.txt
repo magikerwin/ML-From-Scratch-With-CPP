@@ -70,6 +70,9 @@ target_compile_definitions(
     PRIVATE ML_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
 )
 
+add_executable(bench_cpp benchmarks/bench_cpp.cpp)
+target_link_libraries(bench_cpp PRIVATE ml_compile_options)
+
 include(CTest)
 
 if(BUILD_TESTING)
