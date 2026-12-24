@@ -1,10 +1,7 @@
 /*
-CART (Classification and Regression Trees) — Classification Tree using Gini impurity:
-
-1. Gini index (cost function to evaluate splits in the dataset)
-2. Recursive splitting with max_depth and min_size stopping criteria
-3. Terminal majority-vote leaf nodes
-4. Make predictions
+CART (Classification and Regression Trees):
+- DecisionTreeClassifier: Gini impurity with O(F * N log N) split search
+- DecisionTreeRegressor: SSE variance reduction with O(F * N log N) split search
 */
 
 #include "decision_tree.hpp"
@@ -13,7 +10,7 @@ CART (Classification and Regression Trees) — Classification Tree using Gini im
 #include <vector>
 
 int main() {
-    const std::vector<std::vector<double>> X_train = {
+    const std::vector<std::vector<double>> X_clf = {
         {2.771244718, 1.784783929},
         {1.728571309, 1.169761413},
         {3.678319846, 2.81281357},
@@ -25,15 +22,21 @@ int main() {
         {10.12493903, 3.234550982},
         {6.642287351, 3.319983761},
     };
-    const std::vector<double> y_train = {0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0};
+    const std::vector<double> y_clf = {0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0};
 
-    ml::DecisionTreeClassifier tree(3, 1);
-    tree.fit(X_train, y_train);
-    tree.print();
+    ml::DecisionTreeClassifier clf(3, 1);
+    clf.fit(X_clf, y_clf);
+    std::cout << "Classification tree:\n";
+    clf.print();
 
-    const std::vector<double> preds = tree.predict(X_train);
-    for (std::size_t i = 0; i < preds.size(); ++i) {
-        std::cout << "pred: " << preds[i] << ", gt: " << y_train[i] << '\n';
-    }
+    const std::vector<std::vector<double>> X_reg = {
+        {0.0}, {1.0}, {2.0}, {3.0}, {4.0}, {5.0},
+    };
+    const std::vector<double> y_reg = {0.0, 1.0, 4.0, 9.0, 16.0, 25.0};
+
+    ml::DecisionTreeRegressor reg(4, 1);
+    reg.fit(X_reg, y_reg);
+    std::cout << "Regression tree (x^2):\n";
+    reg.print();
     return 0;
 }
