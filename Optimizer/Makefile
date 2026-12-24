@@ -3,7 +3,7 @@ CC=g++
 all: main
 
 main: main.cpp
-	$(CC) main_eigen.cpp -o main
+	$(CC) main.cpp -o main
 
 run: main
 	./main
