@@ -9,4 +9,4 @@ run: main
 	./main
 
 clean:
-	rm -f main
+	rm -f main points_iter_*.csv centroids_iter_*.csv
