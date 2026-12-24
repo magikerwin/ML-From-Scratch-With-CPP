@@ -162,6 +162,13 @@ int main() {
             ml::SimpleCNN cnn(1, 8, 8, 6, 3, 2, 4, 42);
             ml::Adam adam(0.02);
             cnn.fit(X_train, y_train, adam, 40, 4, true);
+            CHECK(cnn.loss_history().size() == 40);
+            CHECK(cnn.accuracy_history().size() == 40);
+            CHECK_NEAR(cnn.loss_history().back(), cnn.last_loss(), 1e-12);
+            CHECK(cnn.loss_history().back() < cnn.loss_history().front());
+            CHECK(cnn.accuracy_history().back() >= 0.9);
+            CHECK(cnn.conv().out_channels() == 6);
+            CHECK(cnn.conv().kernel_size() == 3);
 
             const auto preds = cnn.predict(X_test);
             std::size_t correct = 0;

@@ -146,6 +146,8 @@ public:
         std::iota(order.begin(), order.end(), 0);
         std::mt19937 gen(seed_);
 
+        loss_history_.clear();
+        loss_history_.reserve(epochs);
         constexpr double kEps = 1e-15;
         for (std::size_t e = 0; e < epochs; ++e) {
             if (shuffle) {
@@ -242,6 +244,7 @@ public:
             } else {
                 last_loss_ = total_loss / static_cast<double>(X.size() * num_outputs);
             }
+            loss_history_.push_back(last_loss_);
         }
     }
 
@@ -269,6 +272,7 @@ public:
     }
 
     double last_loss() const { return last_loss_; }
+    const std::vector<double>& loss_history() const { return loss_history_; }
 
     void print_weights(std::ostream& os = std::cout) const {
         for (std::size_t l = 0; l < layers_.size(); ++l) {
@@ -409,6 +413,7 @@ private:
     Loss loss_;
     std::vector<Layer> layers_;
     double last_loss_ = 0.0;
+    std::vector<double> loss_history_;
 };
 
 } // namespace ml

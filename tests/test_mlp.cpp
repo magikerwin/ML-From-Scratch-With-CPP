@@ -68,6 +68,9 @@ int main() {
             ml::Adam adam(0.02);
             net.fit(X_train, y_train, adam, 150, 3, true);
             CHECK(net.last_loss() < 0.1);
+            CHECK(net.loss_history().size() == 150);
+            CHECK_NEAR(net.loss_history().back(), net.last_loss(), 1e-12);
+            CHECK(net.loss_history().back() < net.loss_history().front());
 
             const std::vector<std::vector<double>> X_test = {
                 {-2.8, -2.6}, {0.1, 2.9}, {3.1, -2.7},

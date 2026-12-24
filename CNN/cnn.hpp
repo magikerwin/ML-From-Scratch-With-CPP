@@ -163,6 +163,8 @@ public:
     const std::vector<double>& biases() const { return biases_; }
     const Matrix& grad_w() const { return grad_w_; }
     const std::vector<double>& grad_b() const { return grad_b_; }
+    std::size_t out_channels() const { return out_channels_; }
+    std::size_t kernel_size() const { return kernel_size_; }
 
 private:
     Matrix im2col(const Tensor3D& input, std::size_t& out_h, std::size_t& out_w) const {
@@ -429,12 +431,18 @@ public:
         std::iota(order.begin(), order.end(), 0);
         std::mt19937 gen(seed_);
 
+        loss_history_.clear();
+        loss_history_.reserve(epochs);
+        accuracy_history_.clear();
+        accuracy_history_.reserve(epochs);
+
         constexpr double kEps = 1e-15;
         for (std::size_t e = 0; e < epochs; ++e) {
             if (shuffle) {
                 std::shuffle(order.begin(), order.end(), gen);
             }
             double total_loss = 0.0;
+            std::size_t correct = 0;
 
             for (std::size_t start = 0; start < X.size(); start += batch_size) {
                 const std::size_t end = std::min(start + batch_size, X.size());
@@ -461,6 +469,11 @@ public:
                     }
                     const std::vector<double> probs = softmax(logits);
                     const std::size_t label = y[idx];
+                    const auto pred = static_cast<std::size_t>(
+                        std::max_element(probs.begin(), probs.end()) - probs.begin());
+                    if (pred == label) {
+                        ++correct;
+                    }
                     total_loss += -std::log(std::max(probs[label], kEps));
 
                     // Softmax + Cross-Entropy gradient
@@ -505,6 +518,8 @@ public:
                 dense_b_opt->step(dense_b_, grad_db);
             }
             last_loss_ = total_loss / static_cast<double>(X.size());
+            loss_history_.push_back(last_loss_);
+            accuracy_history_.push_back(static_cast<double>(correct) / static_cast<double>(X.size()));
         }
     }
 
@@ -539,6 +554,9 @@ public:
     }
 
     double last_loss() const { return last_loss_; }
+    const std::vector<double>& loss_history() const { return loss_history_; }
+    const std::vector<double>& accuracy_history() const { return accuracy_history_; }
+    const Conv2D& conv() const { return conv_; }
 
 private:
     void validate_input(const Tensor3D& input) const {
@@ -581,6 +599,8 @@ private:
     Matrix dense_w_;
     std::vector<double> dense_b_;
     double last_loss_ = 0.0;
+    std::vector<double> loss_history_;
+    std::vector<double> accuracy_history_;
 };
 
 } // namespace ml
