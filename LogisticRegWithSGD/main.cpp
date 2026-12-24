@@ -29,17 +29,15 @@ double predict(
     const vector<double> &x, 
     const vector<double> &coefficents) {
     
-    int numOfInputDims = x.size() - 1;
-    
     double z = coefficents[0];
-    for (int i=0; i<numOfInputDims; i++) {
+    for (size_t i=0; i<x.size(); i++) {
         z += coefficents[i+1] * x[i];
     }
     return sigmoid(z);
 }
 
 vector<double> estimateCoefficientsWithSGD(
-    const vector<vector<double>> trainSet, 
+    const vector<vector<double>> &trainSet, 
     const double lr, const int numOfEpochs) {
     
     // init weights
@@ -48,9 +46,10 @@ vector<double> estimateCoefficientsWithSGD(
     
     for (int e=0; e<numOfEpochs; e++) {
         double sumOfError = 0;
-        for (auto data : trainSet) {
-            double label = data[data.size() - 1];
-            double prediction = predict(data, coefficents);
+        for (const auto &data : trainSet) {
+            vector<double> x(data.begin(), data.end() - 1);
+            double label = data.back();
+            double prediction = predict(x, coefficents);
             double error = pow(label - prediction, 2);
             sumOfError += error;
             
@@ -59,7 +58,7 @@ vector<double> estimateCoefficientsWithSGD(
             coefficents[0] = coefficents[0] - lr * (prediction - label) * prediction * (1 - prediction);
             //// w - lr * (y_hat - y) * (y_hat * (1-y_hat)) * x
             for (int i=1; i<numOfCoefficents; i++) {
-                coefficents[i] = coefficents[i] - lr * (prediction - label) * prediction * (1 - prediction) * data[i-1];
+                coefficents[i] = coefficents[i] - lr * (prediction - label) * prediction * (1 - prediction) * x[i-1];
             }
         }
         
@@ -93,4 +92,9 @@ int main() {
     // 
     cout << "coeff:" << endl;
     for (auto val : coefficents) cout << val << endl;
+    cout << "predictions:" << endl;
+    for (const auto &data : trainSet) {
+        vector<double> x(data.begin(), data.end() - 1);
+        cout << "pred: " << predict(x, coefficents) << ", gt: " << data.back() << endl;
+    }
 }
