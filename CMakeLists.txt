@@ -54,6 +54,9 @@ target_link_libraries(mlp PRIVATE ml_compile_options)
 add_executable(optimizer Optimizer/main.cpp)
 target_link_libraries(optimizer PRIVATE ml_compile_options)
 
+add_executable(random_forest RandomForest/main.cpp)
+target_link_libraries(random_forest PRIVATE ml_compile_options)
+
 include(CTest)
 
 if(BUILD_TESTING)
@@ -70,6 +73,7 @@ if(BUILD_TESTING)
         test_decision_tree
         test_perceptron
         test_mlp
+        test_random_forest
     )
         add_executable(${test_name} tests/${test_name}.cpp)
         target_link_libraries(${test_name} PRIVATE ml_compile_options)
