@@ -4,6 +4,8 @@ From-scratch 2D CNN built on `ml::Matrix` and `ml::Optimizer`, implementing `Con
 
 ## Architecture
 
+![Conv2D im2col and GEMM forward and backward flow](../docs/images/cnn_im2col_flow.png)
+
 ```text
 Input (C × H × W)
   → Conv2D (im2col + GEMM, padding = kernel_size / 2, He init)

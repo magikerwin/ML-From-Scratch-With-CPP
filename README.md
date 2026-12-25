@@ -115,7 +115,11 @@ pip install -r scripts/requirements.txt
 python3 scripts/generate_plots.py
 ```
 
-If `build/export_plot_data` is already built via CMake, `generate_plots.py` reuses it directly; otherwise it compiles `scripts/export_plot_data.cpp` with `g++ -std=c++17 -O2` into a temporary directory.
+If `build/export_plot_data` is already built via CMake, `generate_plots.py` reuses it directly; otherwise it compiles `scripts/export_plot_data.cpp` with `g++ -std=c++17 -O2` into a temporary directory. To re-render the subtractive 2× HTML/SVG diagrams and benchmark chart via headless Chrome:
+
+```bash
+python3 scripts/render_visuals.py
+```
 
 ## Benchmarks
 
@@ -129,6 +133,10 @@ Single-threaded comparison against vectorized NumPy (OpenBLAS 1T) and pure Pytho
 
 See [`benchmarks/README.md`](./benchmarks/README.md) for the full table, environment details, and reproduction commands.
 
+## Architecture
+
+![Zero-dependency C++17 architecture](./docs/images/architecture.png)
+
 ## Repository Structure
 
 ```text
@@ -136,8 +144,9 @@ ML-From-Scratch-With-CPP/
 ├── include/ml/              # Shared header-only core (Matrix, CSV, metrics, preprocessing, optimizers)
 ├── benchmarks/              # C++17 (-O3) vs NumPy (OpenBLAS 1T) vs Pure Python suite & results
 ├── data/                    # Benchmark CSV datasets (moons.csv, blobs_3class.csv, ratings.csv)
-├── docs/images/             # Generated visual plots embedded in READMEs
-├── scripts/                 # C++ plot data exporter & Matplotlib figure scripts
+├── docs/images/             # Rendered PNG plots and 2× diagrams embedded in READMEs
+├── docs/visuals/            # Standalone HTML/SVG sources rendered by scripts/render_visuals.py
+├── scripts/                 # C++ plot data exporter, Matplotlib plots & 2× Chrome renderer
 ├── tests/                   # 16 CTest suites (unit, convergence, gradient checks, held-out eval)
 ├── SimpleLinearReg/         # Closed-form ordinary least squares
 ├── MultiVarLinearRegWithSGD/# Multivariate linear regression with shuffled SGD / Optimizer

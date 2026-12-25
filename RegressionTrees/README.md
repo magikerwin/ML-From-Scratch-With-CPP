@@ -62,6 +62,8 @@ depth: 2, value: 25
 
 ## Visualizations
 
+![Sorted-sweep CART splits and Random Forest bagging](../docs/images/cart_rf_pipeline.png)
+
 ![Decision boundaries on moons.csv](../docs/images/moons_decision_boundaries.png)
 
 ![3-class decision boundaries on blobs_3class.csv](../docs/images/blobs_decision_boundaries.png)

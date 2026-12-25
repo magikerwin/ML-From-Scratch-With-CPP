@@ -46,5 +46,5 @@ Files in this directory:
 - [`bench_cpp.cpp`](./bench_cpp.cpp) — C++17 benchmark harness (also built via CMake target `bench_cpp`)
 - [`bench_python.py`](./bench_python.py) — pure Python and vectorized NumPy implementations
 - [`run_benchmarks.py`](./run_benchmarks.py) — single-threaded dataset generator, runner, and verifier
-- [`plot_benchmarks.py`](./plot_benchmarks.py) — Matplotlib runtime and speedup chart generator
+- [`plot_benchmarks.py`](./plot_benchmarks.py) — subtractive 2× HTML/SVG benchmark chart generator (headless Chrome)
 - [`results.csv`](./results.csv) — latest measured timings and verification metrics
