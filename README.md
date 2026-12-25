@@ -1,15 +1,19 @@
-# Machine Learning From Scratch with C++
+# <img src="assets/logo.svg" width="28" height="28" align="absmiddle" alt="ML From Scratch with C++" /> Machine Learning From Scratch with C++
 
 [![CI](https://github.com/magikerwin/ML-From-Scratch-With-CPP/actions/workflows/ci.yml/badge.svg)](https://github.com/magikerwin/ML-From-Scratch-With-CPP/actions/workflows/ci.yml)
 
-Header-only C++17 implementations of classic machine learning and deep learning algorithms with **zero third-party dependencies**—built as a clear, self-contained reference for C++ engineers and learners.
+> Header-only C++17 implementations of classic machine learning and deep learning algorithms with **zero third-party dependencies**. Explore interactive decision boundaries, k-means++ stepping, 5-optimizer races, and a drawable 2D CNN right in your browser!
+>
+> **[Try the Live WebAssembly Studio](https://magikerwin.github.io/ML-From-Scratch-With-CPP/)**
+
+![WebAssembly Studio Demo](./assets/web_demo.webp)
 
 ## Highlights
 
 - **Zero external dependencies:** Pure standard library C++17 (`namespace ml`), no Eigen/OpenCV/Python required to build or test.
 - **Reusable core & consistent API:** Shared `include/ml/` utilities with separate `(X, y)` inputs and `fit` / `predict` methods.
 - **Memory-safe & warning-free:** Verified on **GCC** and **Clang** with `-Wall -Wextra -Wpedantic -Werror` and **ASan/UBSan**.
-- **Tested math & behavior:** 16 CTest suites covering exact solutions, non-linear XOR, monotonic WCSS, finite-difference CNN gradients, and held-out benchmark evaluation.
+- **Tested math & behavior:** 17 CTest suites covering exact solutions, non-linear XOR, monotonic WCSS, finite-difference CNN gradients, held-out benchmark evaluation, and the WebAssembly workbench core.
 
 ## Algorithms
 
@@ -54,6 +58,17 @@ ctest --test-dir build --output-on-failure
 make -C k-means run
 make -C CNN run
 ```
+
+### Build WebAssembly Studio Locally
+
+Requires Emscripten (`em++`):
+
+```bash
+bash wasm/build_wasm.sh
+python3 -m http.server 8000 --directory web
+```
+
+The GitHub Pages workflow (`.github/workflows/deploy.yml`) compiles `wasm/ml_wasm.cpp` with `-O3 -msimd128` into `web/pkg/` and deploys `web/` automatically on pushes to `main`.
 
 ### Minimal Library Example
 
@@ -142,12 +157,15 @@ See [`benchmarks/README.md`](./benchmarks/README.md) for the full table, environ
 ```text
 ML-From-Scratch-With-CPP/
 ├── include/ml/              # Shared header-only core (Matrix, CSV, metrics, preprocessing, optimizers)
+├── wasm/                    # Pure C++17 workbench core, Emscripten SIMD128 bridge & build script
+├── web/                     # Zero-build vanilla ES module UI for the WebAssembly Studio
+├── assets/                  # Brand emblem SVG and animated WebAssembly demo preview
 ├── benchmarks/              # C++17 (-O3) vs NumPy (OpenBLAS 1T) vs Pure Python suite & results
 ├── data/                    # Benchmark CSV datasets (moons.csv, blobs_3class.csv, ratings.csv)
 ├── docs/images/             # Rendered PNG plots and 2× diagrams embedded in READMEs
 ├── docs/visuals/            # Standalone HTML/SVG sources rendered by scripts/render_visuals.py
 ├── scripts/                 # C++ plot data exporter, Matplotlib plots & 2× Chrome renderer
-├── tests/                   # 16 CTest suites (unit, convergence, gradient checks, held-out eval)
+├── tests/                   # 17 CTest suites (unit, convergence, gradient checks, held-out & WASM core)
 ├── SimpleLinearReg/         # Closed-form ordinary least squares
 ├── MultiVarLinearRegWithSGD/# Multivariate linear regression with shuffled SGD / Optimizer
 ├── LogisticRegWithSGD/      # Binary logistic regression with cross-entropy
@@ -160,8 +178,9 @@ ML-From-Scratch-With-CPP/
 ├── CNN/                     # 2D CNN with im2col/col2im Conv2D & MaxPool2D
 ├── Optimizer/               # SGD, RMSProp, Adam, AdamW demos
 ├── CollaborativeFiltering/  # Matrix factorization recommender
-├── .github/workflows/ci.yml # GCC & Clang CI with -Werror and ASan/UBSan
-└── CMakeLists.txt           # Unified CMake + CTest build
+├── .github/workflows/ci.yml     # GCC & Clang CI with -Werror and ASan/UBSan
+├── .github/workflows/deploy.yml # Two-job GitHub Pages build & deploy for WebAssembly Studio
+└── CMakeLists.txt               # Unified CMake + CTest build
 ```
 
 ## References
