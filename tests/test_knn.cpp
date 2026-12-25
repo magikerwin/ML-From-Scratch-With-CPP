@@ -1,6 +1,8 @@
 #include "k-nn/knn.hpp"
 #include "test_utils.hpp"
 
+#include <cstddef>
+#include <random>
 #include <stdexcept>
 #include <vector>
 
@@ -36,6 +38,47 @@ int main() {
             model.fit(X_train, y_train);
             // Ties between labels 3.0 and 1.0 resolve to smallest label (1.0)
             CHECK_NEAR(model.predict(std::vector<double>{1.0, 0.0}), 1.0, 1e-12);
+        }},
+        {"batch_predict_matches_single_and_large_k", []() {
+            std::mt19937 gen(42);
+            std::uniform_real_distribution<double> dist(-3.0, 3.0);
+            std::vector<std::vector<double>> X_train(40, std::vector<double>(4));
+            std::vector<double> y_cls(40);
+            std::vector<double> y_reg(40);
+            for (std::size_t i = 0; i < 40; ++i) {
+                for (double& v : X_train[i]) v = dist(gen);
+                y_cls[i] = static_cast<double>(i % 3);
+                y_reg[i] = X_train[i][0] * 1.5 - X_train[i][1];
+            }
+
+            std::vector<std::vector<double>> X_queries(13, std::vector<double>(4));
+            for (auto& q : X_queries) {
+                for (double& v : q) v = dist(gen);
+            }
+
+            for (std::size_t k : {std::size_t{5}, std::size_t{35}}) {
+                ml::KNNClassifier clf(k);
+                ml::KNNRegressor reg(k);
+                clf.fit(X_train, y_cls);
+                reg.fit(X_train, y_reg);
+
+                for (std::size_t bs : {std::size_t{1}, std::size_t{3}, std::size_t{4}, std::size_t{7}, std::size_t{13}}) {
+                    std::vector<std::vector<double>> batch(X_queries.begin(),
+                                                           X_queries.begin() + static_cast<std::ptrdiff_t>(bs));
+                    const auto c_batch = clf.predict(batch);
+                    const auto r_batch = reg.predict(batch);
+                    for (std::size_t i = 0; i < bs; ++i) {
+                        CHECK_NEAR(c_batch[i], clf.predict(batch[i]), 1e-12);
+                        CHECK_NEAR(r_batch[i], reg.predict(batch[i]), 1e-12);
+                    }
+                }
+            }
+
+            // Invalid feature dimension inside batch must throw
+            ml::KNNClassifier clf(5);
+            clf.fit(X_train, y_cls);
+            CHECK_THROWS(std::invalid_argument,
+                         (void)clf.predict(std::vector<std::vector<double>>{X_queries[0], {1.0, 2.0}}));
         }},
         {"validation_errors", []() {
             CHECK_THROWS(std::invalid_argument, ml::KNNClassifier(0));
