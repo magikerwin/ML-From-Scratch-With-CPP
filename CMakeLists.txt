@@ -67,6 +67,9 @@ target_link_libraries(collaborative_filtering PRIVATE ml_compile_options)
 add_executable(cnn CNN/main.cpp)
 target_link_libraries(cnn PRIVATE ml_compile_options)
 
+add_executable(pca PCA/main.cpp)
+target_link_libraries(pca PRIVATE ml_compile_options)
+
 add_executable(export_plot_data scripts/export_plot_data.cpp)
 target_link_libraries(export_plot_data PRIVATE ml_compile_options)
 target_compile_definitions(

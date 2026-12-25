@@ -33,7 +33,7 @@ jobs:
       - name: Verify per-directory Makefiles
         if: matrix.compiler == 'g++'
         run: |
-          for dir in k-means k-nn RegressionTrees SimpleLinearReg MultiVarLinearRegWithSGD LogisticRegWithSGD Perceptron MLPWithBP Optimizer RandomForest CollaborativeFiltering CNN; do
+          for dir in k-means k-nn RegressionTrees SimpleLinearReg MultiVarLinearRegWithSGD LogisticRegWithSGD Perceptron MLPWithBP Optimizer RandomForest CollaborativeFiltering CNN PCA; do
             make -C "$dir"
             make -C "$dir" clean
           done
