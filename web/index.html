@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ML From Scratch in C++17 | Kerwin Studio</title>
+    <meta name="description" content="Interactive browser workbench running header-only C++17 machine learning algorithms compiled to WebAssembly with SIMD128." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='0.5' y='0.5' width='31' height='31' rx='7.5' fill='%23DFD7C6' stroke='%23181614' stroke-opacity='0.16'/%3E%3Cg stroke='%23181614' stroke-opacity='0.34' stroke-width='1.25' stroke-linecap='round'%3E%3Cline x1='7' y1='8' x2='16.5' y2='11.5'/%3E%3Cline x1='7' y1='16' x2='16.5' y2='11.5'/%3E%3Cline x1='7' y1='24' x2='16.5' y2='11.5'/%3E%3Cline x1='7' y1='8' x2='16.5' y2='20.5'/%3E%3Cline x1='7' y1='16' x2='16.5' y2='20.5'/%3E%3Cline x1='7' y1='24' x2='16.5' y2='20.5'/%3E%3Cline x1='16.5' y1='11.5' x2='25' y2='16'/%3E%3Cline x1='16.5' y1='20.5' x2='25' y2='16'/%3E%3C/g%3E%3Ccircle cx='7' cy='8' r='2.1' fill='%23165B46'/%3E%3Ccircle cx='7' cy='16' r='2.1' fill='%23165B46'/%3E%3Ccircle cx='7' cy='24' r='2.1' fill='%23165B46'/%3E%3Ccircle cx='16.5' cy='11.5' r='2.3' fill='%23181614'/%3E%3Ccircle cx='16.5' cy='20.5' r='2.3' fill='%23181614'/%3E%3Ccircle cx='25' cy='16' r='3.2' fill='%23FF5214'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css?v=1" />
+</head>
+
+<body>
+    <div class="shell">
+        <nav class="top-bar" aria-label="Studio Navigation">
+            <div class="brand-group">
+                <a class="brand-mark" href="https://magikerwin.github.io/" aria-label="Kerwin Studio Home" title="Kerwin Studio | ML From Scratch with C++">
+                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                        <g stroke="#181614" stroke-opacity="0.34" stroke-width="1.25" stroke-linecap="round">
+                            <line x1="7" y1="8" x2="16.5" y2="11.5" />
+                            <line x1="7" y1="16" x2="16.5" y2="11.5" />
+                            <line x1="7" y1="24" x2="16.5" y2="11.5" />
+                            <line x1="7" y1="8" x2="16.5" y2="20.5" />
+                            <line x1="7" y1="16" x2="16.5" y2="20.5" />
+                            <line x1="7" y1="24" x2="16.5" y2="20.5" />
+                            <line x1="16.5" y1="11.5" x2="25" y2="16" />
+                            <line x1="16.5" y1="20.5" x2="25" y2="16" />
+                        </g>
+                        <circle cx="7" cy="8" r="2.1" fill="#165B46" />
+                        <circle cx="7" cy="16" r="2.1" fill="#165B46" />
+                        <circle cx="7" cy="24" r="2.1" fill="#165B46" />
+                        <circle cx="16.5" cy="11.5" r="2.3" fill="#181614" />
+                        <circle cx="16.5" cy="20.5" r="2.3" fill="#181614" />
+                        <circle cx="25" cy="16" r="3.2" fill="#FF5214" />
+                    </svg>
+                </a>
+                <a class="brand-crumb" href="https://magikerwin.github.io/">KERWIN <span>/ ML-CPP</span></a>
+            </div>
+            <div class="top-nav">
+                <a class="nav-link" href="#architecture">Notes</a>
+                <a class="nav-link" href="https://github.com/magikerwin/ML-From-Scratch-With-CPP" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+        </nav>
+
+        <section class="workbench-head" aria-label="Interactive C++17 Workbench">
+            <div class="head-row">
+                <div class="head-copy">
+                    <span class="sec-kicker">01 · Interactive C++17 Workbench</span>
+                    <h1>ML From Scratch in WebAssembly</h1>
+                    <p>Run the repository's header-only C++17 algorithms directly in your browser with zero external libraries.</p>
+                </div>
+                <span id="wasm-status" class="status-badge" role="status" aria-live="polite">Loading WASM...</span>
+            </div>
+
+            <div class="selector-deck">
+                <div class="selector-container">
+                    <span class="selector-label">Lab</span>
+                    <div class="tabs" id="mode-tabs" role="tablist" aria-label="Algorithm lab mode">
+                        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-mode="classify">Classify</button>
+                        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="kmeans">k-Means</button>
+                        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="optimize">Optimize</button>
+                        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="cnn">2D CNN</button>
+                    </div>
+                </div>
+
+                <div class="selector-container">
+                    <span class="selector-label" id="preset-label">Dataset</span>
+                    <div class="tabs" id="preset-tabs" role="tablist" aria-label="Preset selector"></div>
+                </div>
+            </div>
+        </section>
+
+        <main class="workbench-grid">
+            <section class="stage-card" aria-label="Interactive Visualization Canvas">
+                <div class="stage-top">
+                    <span class="stage-title" id="stage-title">Decision Boundary</span>
+                    <div class="telemetry-group">
+                        <span class="metric-pill" id="pill-time">-- ms</span>
+                        <span class="metric-pill accent" id="pill-metric">--</span>
+                    </div>
+                </div>
+                <div class="canvas-frame" id="canvas-frame">
+                    <canvas id="main-canvas" width="600" height="600"></canvas>
+                </div>
+                <div class="stage-foot">
+                    <span class="stage-hint" id="stage-hint">Tap canvas to add a training point</span>
+                    <div class="stage-legend" id="stage-legend"></div>
+                </div>
+            </section>
+
+            <aside class="control-column" aria-label="Parameters and Metrics">
+                <div class="control-card">
+                    <!-- Classify Panel -->
+                    <div class="mode-panel" id="panel-classify">
+                        <div class="field-group">
+                            <label class="field-label" for="cls-model">Model</label>
+                            <select id="cls-model" class="studio-select">
+                                <option value="0">k-NN Classifier</option>
+                                <option value="1">CART Decision Tree</option>
+                                <option value="2" selected>Random Forest</option>
+                                <option value="3">MLP + Adam</option>
+                                <option value="4">Logistic SGD</option>
+                            </select>
+                        </div>
+
+                        <div class="field-group">
+                            <div class="slider-head">
+                                <label class="field-label" for="cls-p1" id="cls-p1-label">Trees</label>
+                                <span class="mono-val" id="cls-p1-val">15</span>
+                            </div>
+                            <input type="range" id="cls-p1" min="1" max="50" step="1" value="15" />
+                        </div>
+
+                        <div class="field-group" id="cls-p2-wrap">
+                            <div class="slider-head">
+                                <label class="field-label" for="cls-p2" id="cls-p2-label">Max Depth</label>
+                                <span class="mono-val" id="cls-p2-val">6</span>
+                            </div>
+                            <input type="range" id="cls-p2" min="1" max="10" step="1" value="6" />
+                        </div>
+
+                        <div class="field-group">
+                            <span class="field-label">Tap Point Class</span>
+                            <div class="tabs compact-tabs" id="cls-tap-tabs">
+                                <button type="button" class="tab-btn active" data-cls="0">Class 0</button>
+                                <button type="button" class="tab-btn" data-cls="1">Class 1</button>
+                                <button type="button" class="tab-btn" data-cls="2" id="cls-tap-2" hidden>Class 2</button>
+                            </div>
+                        </div>
+
+                        <div class="action-row">
+                            <button type="button" id="cls-reset" class="secondary-btn">Reset Points</button>
+                            <span class="sample-count" id="cls-count">160 samples</span>
+                        </div>
+                    </div>
+
+                    <!-- k-Means Panel -->
+                    <div class="mode-panel" id="panel-kmeans" hidden>
+                        <div class="field-group">
+                            <div class="slider-head">
+                                <label class="field-label" for="km-k">Clusters (k)</label>
+                                <span class="mono-val" id="km-k-val">5</span>
+                            </div>
+                            <input type="range" id="km-k" min="2" max="7" step="1" value="5" />
+                        </div>
+
+                        <div class="field-group">
+                            <div class="slider-head">
+                                <label class="field-label" for="km-seed">k-means++ Seed</label>
+                                <span class="mono-val" id="km-seed-val">4</span>
+                            </div>
+                            <input type="range" id="km-seed" min="1" max="20" step="1" value="4" />
+                        </div>
+
+                        <div class="action-row">
+                            <button type="button" id="km-play" class="primary-btn">Play Steps</button>
+                            <button type="button" id="km-step" class="secondary-btn">Step</button>
+                            <button type="button" id="km-reset" class="secondary-btn">Reset</button>
+                        </div>
+
+                        <div class="progress-wrap">
+                            <div class="slider-head">
+                                <span class="field-label">Iteration</span>
+                                <span class="mono-val" id="km-iter-val">1 / 1</span>
+                            </div>
+                            <div class="progress-track"><div class="progress-fill" id="km-progress-bar"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- Optimize Panel -->
+                    <div class="mode-panel" id="panel-optimize" hidden>
+                        <div class="field-group">
+                            <div class="slider-head">
+                                <label class="field-label" for="opt-lr">Learning Rate</label>
+                                <span class="mono-val" id="opt-lr-val">0.020</span>
+                            </div>
+                            <input type="range" id="opt-lr" min="0.001" max="0.08" step="0.001" value="0.02" />
+                        </div>
+
+                        <div class="field-group">
+                            <div class="slider-head">
+                                <label class="field-label" for="opt-steps">Steps</label>
+                                <span class="mono-val" id="opt-steps-val">200</span>
+                            </div>
+                            <input type="range" id="opt-steps" min="50" max="350" step="10" value="200" />
+                        </div>
+
+                        <div class="action-row">
+                            <button type="button" id="opt-race" class="primary-btn">Race Optimizers</button>
+                            <button type="button" id="opt-reset" class="secondary-btn">Reset Start</button>
+                        </div>
+
+                        <ul class="scoreboard" id="opt-scoreboard" aria-label="Optimizer losses"></ul>
+                    </div>
+
+                    <!-- 2D CNN Panel -->
+                    <div class="mode-panel" id="panel-cnn" hidden>
+                        <div class="field-group">
+                            <div class="slider-head">
+                                <label class="field-label" for="cnn-epochs">Epochs</label>
+                                <span class="mono-val" id="cnn-epochs-val">36</span>
+                            </div>
+                            <input type="range" id="cnn-epochs" min="10" max="60" step="2" value="36" />
+                        </div>
+
+                        <div class="field-group">
+                            <div class="slider-head">
+                                <label class="field-label" for="cnn-seed">Seed</label>
+                                <span class="mono-val" id="cnn-seed-val">4</span>
+                            </div>
+                            <input type="range" id="cnn-seed" min="1" max="15" step="1" value="4" />
+                        </div>
+
+                        <div class="action-row">
+                            <button type="button" id="cnn-train" class="primary-btn">Retrain CNN</button>
+                            <button type="button" id="cnn-noise" class="secondary-btn">Add Noise</button>
+                            <button type="button" id="cnn-clear" class="secondary-btn">Clear</button>
+                        </div>
+
+                        <div class="prob-list" id="cnn-probs" aria-label="Softmax probabilities"></div>
+
+                        <div class="filter-section">
+                            <span class="field-label">Learned 3×3 Kernels &amp; ReLU Maps</span>
+                            <div class="filter-grid" id="cnn-filters"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aux-card">
+                    <div class="aux-head">
+                        <span class="field-label" id="aux-title">Class Balance</span>
+                        <span class="mono-val" id="aux-value">--</span>
+                    </div>
+                    <canvas id="aux-canvas" width="420" height="148"></canvas>
+                </div>
+            </aside>
+        </main>
+
+        <div class="plumb-axis" aria-hidden="true"></div>
+
+        <section id="architecture" class="arch-section">
+            <div class="sec-head">
+                <span class="sec-kicker">02 · Under the Hood</span>
+            </div>
+            <div class="insights-grid">
+                <article class="insight-box">
+                    <span class="insight-kicker">Header-Only C++17</span>
+                    <h3>Shared Source, Zero Drift</h3>
+                    <p>Every canvas compiles the exact headers tested natively by CTest on GCC and Clang with ASan and UBSan, wrapped only by a thin C-ABI bridge in <code>wasm/ml_wasm.cpp</code>.</p>
+                </article>
+                <article class="insight-box cobalt">
+                    <span class="insight-kicker">SIMD128 &amp; Tiled GEMM</span>
+                    <h3>Fast Browser Inference</h3>
+                    <p>Compiled with <code>-O3 -msimd128</code> using contiguous row-major matrices, 4-row cache-tiled <code>matmul</code>, 4-query blocked k-NN, and zero-allocation majority voting.</p>
+                </article>
+                <article class="insight-box teal">
+                    <span class="insight-kicker">Client-Side Runtime</span>
+                    <h3>No Backend, No Bundler</h3>
+                    <p>All training, grid evaluation, and Conv2D feature extraction execute locally inside WebAssembly memory with vanilla ES modules and zero build step for the UI.</p>
+                </article>
+            </div>
+        </section>
+
+        <details class="debug-panel">
+            <summary>03 · WASM Telemetry Log</summary>
+            <div id="telemetry-log">[System] Waiting for WebAssembly runtime...</div>
+        </details>
+
+        <footer>
+            <a href="https://magikerwin.github.io/">Kerwin Studio</a> · Header-only C++17 compiled to WebAssembly · <a href="https://github.com/magikerwin/ML-From-Scratch-With-CPP" target="_blank" rel="noopener noreferrer">Source &amp; Benchmarks ↗</a>
+        </footer>
+    </div>
+
+    <script type="module" src="index.js?v=1"></script>
+</body>
+
+</html>
