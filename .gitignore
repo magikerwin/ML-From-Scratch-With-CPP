@@ -40,3 +40,6 @@ centroids_iter_*.csv
 # CMake build directories
 build/
 build-*/
+
+# Compiled WebAssembly build output
+web/pkg/
