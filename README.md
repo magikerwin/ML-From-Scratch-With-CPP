@@ -1,10 +1,10 @@
 # <img src="assets/logo.svg" width="28" height="28" align="absmiddle" alt="ML From Scratch with C++" /> Machine Learning From Scratch with C++
 
-[![CI](https://github.com/magikerwin/ML-From-Scratch-With-CPP/actions/workflows/ci.yml/badge.svg)](https://github.com/magikerwin/ML-From-Scratch-With-CPP/actions/workflows/ci.yml)
+[![CI](https://github.com/magikerwin/ml-from-scratch-cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/magikerwin/ml-from-scratch-cpp/actions/workflows/ci.yml)
 
 > Header-only C++17 implementations of classic machine learning and deep learning algorithms with **zero third-party dependencies**. Explore interactive decision boundaries, k-means++ stepping, 5-optimizer races, and a drawable 2D CNN right in your browser!
 >
-> **[Try the Live WebAssembly Studio](https://magikerwin.github.io/ML-From-Scratch-With-CPP/)**
+> **[Try the Live WebAssembly Studio](https://magikerwin.github.io/ml-from-scratch-cpp/)**
 
 ![WebAssembly Studio Demo](./assets/web_demo.webp)
 
@@ -160,7 +160,7 @@ See [`benchmarks/README.md`](./benchmarks/README.md) for the full table, environ
 ## Repository Structure
 
 ```text
-ML-From-Scratch-With-CPP/
+ml-from-scratch-cpp/
 ├── include/ml/              # Shared header-only core (Matrix, CSV, metrics, preprocessing, optimizers)
 ├── wasm/                    # Pure C++17 workbench core, Emscripten SIMD128 bridge & build script
 ├── web/                     # Zero-build vanilla ES module UI for the WebAssembly Studio

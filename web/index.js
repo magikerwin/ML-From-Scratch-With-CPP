@@ -1,4 +1,4 @@
-const ASSET_VER = "1";
+const ASSET_VER = "2";
 const DOMAIN_MIN = -1.25;
 const DOMAIN_MAX = 1.25;
 const DOMAIN_SPAN = DOMAIN_MAX - DOMAIN_MIN;
