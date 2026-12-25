@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(ML_WERROR "Treat compiler warnings as errors" OFF)
 option(ML_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(ML_ENABLE_NATIVE_ARCH "Enable -march=native for local SIMD/AVX2 optimization" OFF)
 
 add_library(ml_compile_options INTERFACE)
 target_include_directories(
@@ -20,6 +21,9 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(ml_compile_options INTERFACE -Wall -Wextra -Wpedantic)
     if(ML_WERROR)
         target_compile_options(ml_compile_options INTERFACE -Werror)
+    endif()
+    if(ML_ENABLE_NATIVE_ARCH)
+        target_compile_options(ml_compile_options INTERFACE -march=native)
     endif()
     if(ML_ENABLE_SANITIZERS)
         target_compile_options(ml_compile_options INTERFACE -fsanitize=address,undefined -fno-omit-frame-pointer)

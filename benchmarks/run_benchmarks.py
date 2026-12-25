@@ -155,23 +155,26 @@ def _generate_datasets(data_dir: Path, seed: int = 42) -> None:
     _write_csv(data_dir / "mf_ratings.csv", ["user", "item", "rating"], mf_rows)
 
 
-def _compile_cpp(tmp_dir: Path) -> Path:
+def _compile_cpp(tmp_dir: Path, portable: bool = False) -> Path:
     compiler = shutil.which("g++") or shutil.which("clang++") or shutil.which("c++")
     if compiler is None:
         raise RuntimeError("No C++ compiler found to compile benchmarks/bench_cpp.cpp")
     binary = tmp_dir / "bench_cpp"
-    cmd = [
-        compiler,
-        "-std=c++17",
-        "-O3",
-        "-DNDEBUG",
-        f"-I{REPO_ROOT}",
-        f"-I{REPO_ROOT / 'include'}",
-        str(BENCH_DIR / "bench_cpp.cpp"),
-        "-o",
-        str(binary),
-    ]
-    print(f"Compiling C++ benchmark (-O3): {' '.join(cmd)}")
+    cmd = [compiler, "-std=c++17", "-O3"]
+    if not portable:
+        cmd.append("-march=native")
+    cmd.extend(
+        [
+            "-DNDEBUG",
+            f"-I{REPO_ROOT}",
+            f"-I{REPO_ROOT / 'include'}",
+            str(BENCH_DIR / "bench_cpp.cpp"),
+            "-o",
+            str(binary),
+        ]
+    )
+    label = "-O3" if portable else "-O3 -march=native"
+    print(f"Compiling C++ benchmark ({label}): {' '.join(cmd)}")
     subprocess.run(cmd, check=True)
     return binary
 
@@ -183,7 +186,7 @@ def _load_backend_csv(path: Path) -> dict[str, dict[str, str]]:
 
 def _format_table(rows: list[dict[str, object]]) -> str:
     lines = [
-        "| Workload | C++17 `-O3` (ms) | NumPy 1T (ms) | Pure Python (ms) | C++ vs. NumPy | C++ vs. Python | Metric |",
+        "| Workload | C++17 (ms) | NumPy 1T (ms) | Pure Python (ms) | C++ vs. NumPy | C++ vs. Python | Metric |",
         "| :--- | ---: | ---: | ---: | ---: | ---: | :--- |",
     ]
     for r in rows:
@@ -195,10 +198,11 @@ def _format_table(rows: list[dict[str, object]]) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run C++17 (-O3) vs NumPy vs Pure Python benchmarks.")
+    parser = argparse.ArgumentParser(description="Run C++17 (-O3 -march=native) vs NumPy vs Pure Python benchmarks.")
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--out-csv", type=Path, default=BENCH_DIR / "results.csv")
     parser.add_argument("--cpp-bin", type=Path, default=None, help="Optional prebuilt -O3 bench_cpp binary.")
+    parser.add_argument("--portable", action="store_true", help="Omit -march=native for portable baseline timing.")
     parser.add_argument("--plot", action="store_true", help="Generate benchmark comparison PNG figure.")
     parser.add_argument("--out-img", type=Path, default=REPO_ROOT / "docs" / "images" / "benchmarks.png")
     args = parser.parse_args()
@@ -218,7 +222,11 @@ def main() -> None:
         data_dir = tmp_dir / "data"
         _generate_datasets(data_dir, seed=42)
 
-        cpp_bin = args.cpp_bin if args.cpp_bin is not None else _compile_cpp(tmp_dir)
+        cpp_bin = (
+            args.cpp_bin
+            if args.cpp_bin is not None
+            else _compile_cpp(tmp_dir, portable=args.portable)
+        )
         cpp_csv = tmp_dir / "cpp.csv"
         np_csv = tmp_dir / "numpy.csv"
         py_csv = tmp_dir / "python.csv"
