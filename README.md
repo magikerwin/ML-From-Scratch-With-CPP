@@ -123,11 +123,11 @@ python3 scripts/render_visuals.py
 
 ## Benchmarks
 
-Single-threaded comparison against vectorized NumPy (OpenBLAS 1T) and pure Python across 7 shared-CSV workloads (`g++ 13.3.0 -O3`, `Python 3.12.3`, `NumPy 1.26.4`, median of 5 runs):
+Single-threaded comparison against vectorized NumPy (OpenBLAS 1T) and pure Python across 7 shared-CSV workloads (`g++ 13.3.0 -O3 -march=native`, `Python 3.12.3`, `NumPy 1.26.4`, median of 5 runs):
 
-- **9×–131× faster than pure Python** across every workload (`matmul`, `kmeans`, `knn`, `logistic_sgd`, `random_forest`, `mlp_adam`, `matrix_factorization`).
-- **5.9×–250× faster than OpenBLAS NumPy** on online SGD, tree recursion, clustering, and small-batch neural updates (`matrix_factorization` 250×, `logistic_sgd` 31.0×, `kmeans` 21.8×, `random_forest` 15.7×, `mlp_adam` 5.9×).
-- **OpenBLAS leads on dense GEMM** (`0.30 ms` vs. `1.92 ms` on `160 × 160` `matmul`) and ties on vectorized `knn` (`12.81 ms` vs. `13.79 ms`).
+- **8.9×–227× faster than pure Python** across every workload (`matmul`, `kmeans`, `knn`, `logistic_sgd`, `random_forest`, `mlp_adam`, `matrix_factorization`).
+- **Leads OpenBLAS NumPy on 6 of 7 workloads (2.4×–317×):** `matrix_factorization` 317×, `logistic_sgd` 30.7×, `kmeans` 21.2×, `random_forest` 15.5×, `mlp_adam` 6.68×, and `knn` 2.43× (after contiguous 4-query blocking and zero-alloc voting).
+- **OpenBLAS leads on dense GEMM:** tiled 4-row `ml::Matrix::matmul` with `-march=native` reaches `1.14 ms` (`227×` vs. Python) vs. OpenBLAS assembly AVX2 at `0.32 ms` (`0.28×`).
 
 ![C++17 vs NumPy vs Pure Python benchmarks](./docs/images/benchmarks.png)
 
