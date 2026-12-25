@@ -18,6 +18,8 @@ if str(REPO_ROOT / "benchmarks") not in sys.path:
 VISUALS: dict[str, tuple[Path, Path, int, int]] = {
     "benchmarks": (VISUALS_DIR / "benchmarks.html", IMAGES_DIR / "benchmarks.png", 960, 520),
     "architecture": (VISUALS_DIR / "architecture.html", IMAGES_DIR / "architecture.png", 960, 490),
+    "cnn": (VISUALS_DIR / "cnn_im2col_flow.html", IMAGES_DIR / "cnn_im2col_flow.png", 960, 450),
+    "cart": (VISUALS_DIR / "cart_rf_pipeline.html", IMAGES_DIR / "cart_rf_pipeline.png", 960, 460),
 }
 
 

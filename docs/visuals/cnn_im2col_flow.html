@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Conv2D im2col and GEMM Flow</title>
+<style>
+  html, body {
+    width: 960px;
+    height: 450px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #FFFFFF;
+    color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .mono {
+    font-family: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+</style>
+</head>
+<body>
+<svg width="960" height="450" viewBox="0 0 960 450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-fwd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L7,4 L1,6.5" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L7,4 L1,6.5" fill="none" stroke="#E8431F" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-bwd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L7,4 L1,6.5" fill="none" stroke="#575B5F" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="450" fill="#FFFFFF"/>
+
+  <!-- Single declarative sentence-case heading -->
+  <text x="28" y="38" font-size="18.5" font-weight="650" letter-spacing="-0.02em" fill="#111111">
+    Conv2D lowers spatial patches into one matrix multiply via im2col
+  </text>
+  <line x1="28" y1="52" x2="932" y2="52" stroke="#D8DCE0" stroke-width="1"/>
+
+  <!-- =================================================================== -->
+  <!-- FORWARD PASS (left -> right)                                        -->
+  <!-- =================================================================== -->
+  <text x="28" y="80" font-size="11.5" font-weight="650" fill="#111111">Forward pass</text>
+  <text x="128" y="80" font-size="10.5" fill="#575B5F">SimpleCNN (C_in = 1, 8×8, K = 3, pad = 1, 6 filters)</text>
+
+  <!-- Stage 1: Input Tensor3D 8x8 grid with highlighted 3x3 patch -->
+  <g transform="translate(32, 106)">
+    <!-- 8x8 cells (cell=10px -> 80x80) -->
+    <rect x="0" y="0" width="80" height="80" fill="#FFFFFF" stroke="#111111" stroke-width="1"/>
+    <!-- faint internal grid lines -->
+    <path d="M10,0 V80 M20,0 V80 M30,0 V80 M40,0 V80 M50,0 V80 M60,0 V80 M70,0 V80
+             M0,10 H80 M0,20 H80 M0,30 H80 M0,40 H80 M0,50 H80 M0,60 H80 M0,70 H80"
+          stroke="#E5E7EB" stroke-width="0.8"/>
+    <!-- subtle cross pattern hint -->
+    <rect x="30" y="0" width="10" height="80" fill="#E5E7EB" opacity="0.65"/>
+    <rect x="0" y="30" width="80" height="10" fill="#E5E7EB" opacity="0.65"/>
+    <!-- highlighted 3x3 patch (rows 2..4, cols 2..4) -->
+    <rect x="20" y="20" width="30" height="30" fill="#E8431F" fill-opacity="0.18" stroke="#E8431F" stroke-width="1.6"/>
+    <text x="40" y="99" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">Input</text>
+    <text x="40" y="114" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">1 × 8 × 8</text>
+    <text x="40" y="128" text-anchor="middle" font-size="9.5" fill="#E8431F">3×3 patch</text>
+  </g>
+
+  <!-- Arrow 1: im2col -->
+  <line x1="122" y1="146" x2="178" y2="146" stroke="#E8431F" stroke-width="1.35" marker-end="url(#arr-acc)"/>
+  <text x="150" y="138" text-anchor="middle" font-size="10" font-weight="600" fill="#E8431F" class="mono">im2col</text>
+
+  <!-- Stage 2: X_col matrix (9 x 64) with highlighted column -->
+  <g transform="translate(188, 118)">
+    <rect x="0" y="0" width="96" height="54" fill="#FFFFFF" stroke="#111111" stroke-width="1"/>
+    <!-- subtle column ticks -->
+    <path d="M12,0 V54 M24,0 V54 M36,0 V54 M48,0 V54 M60,0 V54 M72,0 V54 M84,0 V54
+             M0,18 H96 M0,36 H96" stroke="#ECEFF2" stroke-width="0.7"/>
+    <!-- highlighted flattened patch column -->
+    <rect x="28" y="0" width="9" height="54" fill="#E8431F" fill-opacity="0.22" stroke="#E8431F" stroke-width="1.4"/>
+    <text x="48" y="87" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111" class="mono">X_col</text>
+    <text x="48" y="102" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">9 × 64</text>
+    <text x="48" y="116" text-anchor="middle" font-size="9.5" fill="#575B5F">(C_in·K²) × (H·W)</text>
+  </g>
+
+  <!-- Arrow 2 -->
+  <line x1="294" y1="146" x2="334" y2="146" stroke="#111111" stroke-width="1.25" marker-end="url(#arr-fwd)"/>
+  <text x="314" y="138" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">GEMM</text>
+
+  <!-- Stage 3: W · X_col + b -> Y_mat -->
+  <g transform="translate(342, 108)">
+    <!-- Small W matrix (6 x 9) -->
+    <rect x="0" y="18" width="38" height="32" fill="#F8F9FA" stroke="#575B5F" stroke-width="1"/>
+    <text x="19" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#111111" class="mono">W</text>
+    <text x="19" y="12" text-anchor="middle" font-size="9.5" fill="#575B5F" class="mono">6 × 9</text>
+    <text x="47" y="38" text-anchor="middle" font-size="13" fill="#575B5F">·</text>
+    <!-- Mini X_col -->
+    <rect x="56" y="12" width="52" height="44" fill="#F8F9FA" stroke="#575B5F" stroke-width="1"/>
+    <text x="82" y="38" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111111" class="mono">X_col</text>
+    <text x="82" y="6" text-anchor="middle" font-size="9.5" fill="#575B5F" class="mono">9 × 64</text>
+    <text x="118" y="38" text-anchor="middle" font-size="11" fill="#575B5F">+ b</text>
+    <text x="64" y="97" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">Conv2D output</text>
+    <text x="64" y="112" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">6 × 8 × 8</text>
+    <text x="64" y="126" text-anchor="middle" font-size="9.5" fill="#575B5F">He normal init</text>
+  </g>
+
+  <!-- Arrow 3 -->
+  <line x1="482" y1="146" x2="520" y2="146" stroke="#111111" stroke-width="1.25" marker-end="url(#arr-fwd)"/>
+
+  <!-- Stage 4: ReLU -->
+  <g transform="translate(528, 121)">
+    <line x1="0" y1="48" x2="56" y2="48" stroke="#D8DCE0" stroke-width="1"/>
+    <line x1="28" y1="6" x2="28" y2="52" stroke="#D8DCE0" stroke-width="1"/>
+    <!-- ReLU hinge curve -->
+    <polyline points="4,48 28,48 52,12" fill="none" stroke="#E8431F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="28" y="84" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">ReLU</text>
+    <text x="28" y="99" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">6 × 8 × 8</text>
+    <text x="28" y="113" text-anchor="middle" font-size="9.5" fill="#575B5F">max(0, x)</text>
+  </g>
+
+  <!-- Arrow 4 -->
+  <line x1="594" y1="146" x2="634" y2="146" stroke="#111111" stroke-width="1.25" marker-end="url(#arr-fwd)"/>
+
+  <!-- Stage 5: MaxPool2D -->
+  <g transform="translate(642, 118)">
+    <!-- 4x4 grid representing pooled output -->
+    <rect x="6" y="0" width="52" height="52" fill="#FFFFFF" stroke="#111111" stroke-width="1"/>
+    <path d="M19,0 V52 M32,0 V52 M45,0 V52 M6,13 H58 M6,26 H58 M6,39 H58" stroke="#E5E7EB" stroke-width="0.8"/>
+    <rect x="19" y="13" width="13" height="13" fill="#E8431F" fill-opacity="0.22" stroke="#E8431F" stroke-width="1.2"/>
+    <text x="32" y="87" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">MaxPool2D</text>
+    <text x="32" y="102" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">6 × 4 × 4</text>
+    <text x="32" y="116" text-anchor="middle" font-size="9.5" fill="#575B5F">saves argmax</text>
+  </g>
+
+  <!-- Arrow 5 -->
+  <line x1="712" y1="146" x2="752" y2="146" stroke="#111111" stroke-width="1.25" marker-end="url(#arr-fwd)"/>
+  <text x="732" y="138" text-anchor="middle" font-size="9.5" fill="#575B5F">flat</text>
+
+  <!-- Stage 6: Dense + Softmax -->
+  <g transform="translate(760, 114)">
+    <!-- Clean minimal layer bar graphic: 96 -> 4 -->
+    <rect x="6" y="2" width="10" height="58" fill="#575B5F"/>
+    <line x1="20" y1="10" x2="62" y2="14" stroke="#CBD5E1" stroke-width="0.9"/>
+    <line x1="20" y1="26" x2="62" y2="26" stroke="#CBD5E1" stroke-width="0.9"/>
+    <line x1="20" y1="40" x2="62" y2="38" stroke="#CBD5E1" stroke-width="0.9"/>
+    <line x1="20" y1="54" x2="62" y2="50" stroke="#CBD5E1" stroke-width="0.9"/>
+    <circle cx="68" cy="14" r="4" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+    <circle cx="68" cy="26" r="4" fill="#E8431F"/>
+    <circle cx="68" cy="38" r="4" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+    <circle cx="68" cy="50" r="4" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+
+    <!-- Probabilities readout -->
+    <text x="80" y="17" font-size="9" fill="#575B5F" class="mono">p₀</text>
+    <text x="80" y="29" font-size="9" font-weight="600" fill="#E8431F" class="mono">p₁</text>
+    <text x="80" y="41" font-size="9" fill="#575B5F" class="mono">p₂</text>
+    <text x="80" y="53" font-size="9" fill="#575B5F" class="mono">p₃</text>
+
+    <text x="48" y="91" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">Dense + Softmax</text>
+    <text x="48" y="106" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">96 → 4</text>
+    <text x="48" y="120" text-anchor="middle" font-size="9.5" fill="#575B5F">Cross-Entropy loss</text>
+  </g>
+
+  <!-- Vertical handoff down to backward pass -->
+  <line x1="828" y1="246" x2="828" y2="294" stroke="#575B5F" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-bwd)"/>
+  <text x="838" y="274" font-size="10" fill="#575B5F" class="mono">∂L/∂logits</text>
+
+  <!-- Section divider hairline -->
+  <line x1="28" y1="262" x2="812" y2="262" stroke="#D8DCE0" stroke-width="1"/>
+
+  <!-- =================================================================== -->
+  <!-- BACKWARD PASS (right -> left)                                       -->
+  <!-- =================================================================== -->
+  <text x="28" y="286" font-size="11.5" font-weight="650" fill="#575B5F">Backward pass (gradients flow right to left)</text>
+
+  <!-- Bwd 1: d_logits -> Dense -->
+  <g transform="translate(744, 306)">
+    <text x="84" y="18" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">Softmax + CE</text>
+    <text x="84" y="34" text-anchor="middle" font-size="10.5" fill="#575B5F" class="mono">d_logits = p − y</text>
+    <text x="84" y="54" text-anchor="middle" font-size="10" fill="#575B5F">Accumulate</text>
+    <text x="84" y="68" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">dW_d += d_logits·xᵀ</text>
+    <text x="84" y="82" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">db_d += d_logits</text>
+  </g>
+
+  <line x1="736" y1="322" x2="698" y2="322" stroke="#575B5F" stroke-width="1.25" marker-end="url(#arr-bwd)"/>
+
+  <!-- Bwd 2: MaxPool2D -->
+  <g transform="translate(592, 306)">
+    <text x="48" y="18" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">MaxPool2D</text>
+    <text x="48" y="34" text-anchor="middle" font-size="10" fill="#575B5F">Route gradient</text>
+    <text x="48" y="48" text-anchor="middle" font-size="10" fill="#575B5F">only to saved</text>
+    <text x="48" y="62" text-anchor="middle" font-size="10" fill="#E8431F" class="mono">argmax index</text>
+  </g>
+
+  <line x1="582" y1="322" x2="546" y2="322" stroke="#575B5F" stroke-width="1.25" marker-end="url(#arr-bwd)"/>
+
+  <!-- Bwd 3: ReLU mask -->
+  <g transform="translate(460, 306)">
+    <text x="40" y="18" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">ReLU mask</text>
+    <text x="40" y="34" text-anchor="middle" font-size="10" fill="#575B5F">Zero gradient</text>
+    <text x="40" y="48" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">where conv ≤ 0</text>
+  </g>
+
+  <line x1="450" y1="322" x2="404" y2="322" stroke="#575B5F" stroke-width="1.25" marker-end="url(#arr-bwd)"/>
+
+  <!-- Bwd 4: Conv2D GEMM grads -->
+  <g transform="translate(212, 306)">
+    <text x="92" y="18" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">Conv2D GEMM gradients</text>
+    <text x="92" y="38" text-anchor="middle" font-size="10.5" fill="#111111" class="mono">dW += dY_mat · (X_col)ᵀ</text>
+    <text x="92" y="55" text-anchor="middle" font-size="10.5" fill="#111111" class="mono">db += ∑_col dY_mat(:, col)</text>
+    <text x="92" y="72" text-anchor="middle" font-size="10.5" fill="#575B5F" class="mono">dX_col = Wᵀ · dY_mat</text>
+  </g>
+
+  <line x1="202" y1="322" x2="152" y2="322" stroke="#E8431F" stroke-width="1.35" marker-end="url(#arr-acc)"/>
+  <text x="177" y="314" text-anchor="middle" font-size="10" font-weight="600" fill="#E8431F" class="mono">col2im</text>
+
+  <!-- Bwd 5: dX scatter-add -->
+  <g transform="translate(32, 306)">
+    <text x="56" y="18" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">Input grad dX</text>
+    <text x="56" y="34" text-anchor="middle" font-size="10" fill="#575B5F">Scatter-add</text>
+    <text x="56" y="48" text-anchor="middle" font-size="10" fill="#575B5F">overlapping</text>
+    <text x="56" y="62" text-anchor="middle" font-size="10" fill="#575B5F" class="mono">1 × 8 × 8</text>
+  </g>
+
+  <!-- Bottom note strip: verified numeric gradients -->
+  <line x1="28" y1="406" x2="932" y2="406" stroke="#E5E7EB" stroke-width="1"/>
+  <text x="28" y="427" font-size="10.5" fill="#575B5F">All backward gradients (dW, db, dInput) verified against central finite differences (ε = 1e-5, tol = 1e-5) in <tspan fill="#111111" class="mono" font-size="10.2">tests/test_cnn.cpp</tspan></text>
+</svg>
+</body>
+</html>
