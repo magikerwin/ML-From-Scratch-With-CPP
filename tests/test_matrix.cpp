@@ -1,8 +1,35 @@
 #include "ml/matrix.hpp"
 #include "test_utils.hpp"
 
+#include <cstddef>
+#include <random>
 #include <stdexcept>
 #include <vector>
+
+namespace {
+
+void check_matmul_matches_naive(std::size_t m, std::size_t k_dim, std::size_t n, unsigned int seed) {
+    std::mt19937 gen(seed);
+    std::uniform_real_distribution<double> dist(-2.0, 2.0);
+    ml::Matrix a(m, k_dim, 0.0);
+    ml::Matrix b(k_dim, n, 0.0);
+    for (double& v : a.data()) v = dist(gen);
+    for (double& v : b.data()) v = dist(gen);
+
+    const ml::Matrix actual = ml::Matrix::matmul(a, b);
+    CHECK(actual.rows() == m && actual.cols() == n);
+    for (std::size_t i = 0; i < m; ++i) {
+        for (std::size_t j = 0; j < n; ++j) {
+            double expected = 0.0;
+            for (std::size_t k = 0; k < k_dim; ++k) {
+                expected += a(i, k) * b(k, j);
+            }
+            CHECK_NEAR(actual(i, j), expected, 1e-11);
+        }
+    }
+}
+
+} // namespace
 
 int main() {
     return ml_test::run_tests({
@@ -42,6 +69,11 @@ int main() {
 
             CHECK_THROWS(std::invalid_argument, (void)ml::Matrix::matmul(a, a));
             CHECK_THROWS(std::invalid_argument, (void)ml::Matrix::matvec(a, {1.0, 2.0}));
+        }},
+        {"tiled_matmul_matches_naive_reference", []() {
+            check_matmul_matches_naive(1, 1, 1, 1);
+            check_matmul_matches_naive(3, 5, 2, 7);
+            check_matmul_matches_naive(73, 67, 59, 42);
         }},
         {"elementwise_ops", []() {
             const ml::Matrix a(2, 2, {1.0, 2.0, 3.0, 4.0});
