@@ -2,6 +2,7 @@
 #include "LogisticRegWithSGD/logistic_regression.hpp"
 #include "MLPWithBP/mlp.hpp"
 #include "MultiVarLinearRegWithSGD/multivar_linear_regression.hpp"
+#include "PCA/pca.hpp"
 #include "Perceptron/perceptron.hpp"
 #include "RandomForest/random_forest.hpp"
 #include "RegressionTrees/decision_tree.hpp"
@@ -656,6 +657,94 @@ void export_cnn(const fs::path& out_dir) {
     }
 }
 
+void export_pca(const fs::path& out_dir) {
+    // 1. Correlated 2D dataset for principal axes & 1D projection residuals
+    std::mt19937 rng(42);
+    std::normal_distribution<double> u_dist(0.0, 2.4);
+    std::normal_distribution<double> v_dist(0.0, 0.55);
+    constexpr double kAngle = 0.56; // ~32 degrees
+    const double ca = std::cos(kAngle);
+    const double sa = std::sin(kAngle);
+
+    constexpr std::size_t kPts = 120;
+    std::vector<std::vector<double>> X2;
+    X2.reserve(kPts);
+    for (std::size_t i = 0; i < kPts; ++i) {
+        const double u = u_dist(rng);
+        const double v = v_dist(rng);
+        X2.push_back({1.2 + u * ca - v * sa, -0.6 + u * sa + v * ca});
+    }
+
+    ml::PCA pca2_full(2);
+    pca2_full.fit(X2);
+    ml::PCA pca2_1d(1);
+    const auto Z1 = pca2_1d.fit_transform(X2);
+    const auto X2_proj = pca2_1d.inverse_transform(Z1);
+
+    auto p2_out = open_csv(out_dir / "pca_2d_points.csv");
+    p2_out << "x,y,x_proj,y_proj\n";
+    for (std::size_t i = 0; i < kPts; ++i) {
+        p2_out << X2[i][0] << ',' << X2[i][1] << ',' << X2_proj[i][0] << ',' << X2_proj[i][1] << '\n';
+    }
+
+    auto a2_out = open_csv(out_dir / "pca_2d_axes.csv");
+    a2_out << "comp,mean_x,mean_y,vx,vy,std_dev,variance_ratio\n";
+    const auto& mean2 = pca2_full.mean();
+    const auto& comps2 = pca2_full.components();
+    const auto& eigs2 = pca2_full.explained_variance();
+    const auto& ratios2 = pca2_full.explained_variance_ratio();
+    for (std::size_t r = 0; r < 2; ++r) {
+        a2_out << (r + 1) << ',' << mean2[0] << ',' << mean2[1] << ','
+               << comps2(r, 0) << ',' << comps2(r, 1) << ','
+               << std::sqrt(eigs2[r]) << ',' << ratios2[r] << '\n';
+    }
+
+    // 2. Standardized 4D blobs_3class.csv projected to 2D and full scree spectrum
+    const auto rows = ml::load_numeric_csv(std::string(ML_DATA_DIR) + "/blobs_3class.csv");
+    std::vector<std::vector<double>> X4;
+    std::vector<int> y4;
+    X4.reserve(rows.size());
+    y4.reserve(rows.size());
+    for (const auto& row : rows) {
+        X4.emplace_back(row.begin(), row.end() - 1);
+        y4.push_back(static_cast<int>(std::llround(row.back())));
+    }
+
+    ml::StandardScaler scaler;
+    const auto X4_s = scaler.fit_transform(X4);
+
+    ml::PCA pca4_2d(2);
+    const auto Z_blobs = pca4_2d.fit_transform(X4_s);
+    auto b_out = open_csv(out_dir / "pca_blobs_2d.csv");
+    b_out << "pc1,pc2,label\n";
+    for (std::size_t i = 0; i < Z_blobs.size(); ++i) {
+        b_out << Z_blobs[i][0] << ',' << Z_blobs[i][1] << ',' << y4[i] << '\n';
+    }
+
+    ml::PCA pca4_full(4);
+    pca4_full.fit(X4_s);
+    const auto& eigs4 = pca4_full.explained_variance();
+    const auto& ratios4 = pca4_full.explained_variance_ratio();
+    auto sc_out = open_csv(out_dir / "pca_scree.csv");
+    sc_out << "component,eigenvalue,variance_ratio,cumulative_ratio,recon_mse\n";
+    double cum = 0.0;
+    for (std::size_t k = 1; k <= 4; ++k) {
+        ml::PCA pca_k(k);
+        const auto Zk = pca_k.fit_transform(X4_s);
+        const auto Xhat = pca_k.inverse_transform(Zk);
+        double mse = 0.0;
+        for (std::size_t i = 0; i < X4_s.size(); ++i) {
+            for (std::size_t j = 0; j < 4; ++j) {
+                const double diff = X4_s[i][j] - Xhat[i][j];
+                mse += diff * diff;
+            }
+        }
+        mse /= static_cast<double>(X4_s.size());
+        cum += ratios4[k - 1];
+        sc_out << k << ',' << eigs4[k - 1] << ',' << ratios4[k - 1] << ',' << cum << ',' << mse << '\n';
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -670,7 +759,7 @@ int main(int argc, char** argv) {
             only = argv[++i];
         } else {
             std::cerr << "Usage: " << argv[0]
-                      << " [--out <dir>] [--only <all|boundaries|optimizers|regression|cnn>]\n";
+                      << " [--out <dir>] [--only <all|boundaries|optimizers|regression|cnn|pca>]\n";
             return 1;
         }
     }
@@ -689,9 +778,12 @@ int main(int argc, char** argv) {
     if (only == "all" || only == "cnn") {
         export_cnn(out_dir);
     }
+    if (only == "all" || only == "pca") {
+        export_pca(out_dir);
+    }
 
     if (only != "all" && only != "boundaries" && only != "optimizers" &&
-        only != "regression" && only != "cnn") {
+        only != "regression" && only != "cnn" && only != "pca") {
         std::cerr << "Unknown --only target: " << only << '\n';
         return 1;
     }

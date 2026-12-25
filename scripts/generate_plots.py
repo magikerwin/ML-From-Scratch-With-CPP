@@ -15,6 +15,7 @@ if str(SCRIPT_DIR) not in sys.path:
 from plot_cnn import plot_cnn
 from plot_decision_boundaries import plot_decision_boundaries
 from plot_optimizers import plot_optimizers
+from plot_pca import plot_pca
 from plot_regression import plot_regression
 
 
@@ -54,6 +55,7 @@ def _render_all(data_dir: Path, out_dir: Path) -> list[Path]:
     outputs.extend(plot_optimizers(data_dir, out_dir))
     outputs.extend(plot_regression(data_dir, out_dir))
     outputs.extend(plot_cnn(data_dir, out_dir))
+    outputs.extend(plot_pca(data_dir, out_dir))
     return outputs
 
 
