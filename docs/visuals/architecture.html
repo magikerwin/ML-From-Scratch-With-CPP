@@ -35,7 +35,7 @@
 
   <!-- Single declarative sentence-case heading -->
   <text x="28" y="38" font-size="18.5" font-weight="650" letter-spacing="-0.02em" fill="#111111">
-    Zero-dependency C++17 architecture from shared core to twelve standalone algorithms
+    Zero-dependency C++17 architecture from shared core to thirteen standalone algorithms
   </text>
   <line x1="28" y1="52" x2="932" y2="52" stroke="#D8DCE0" stroke-width="1"/>
 
@@ -86,8 +86,8 @@
   <line x1="824" y1="178" x2="824" y2="195" stroke="#B0B7BF" stroke-width="1.1" marker-end="url(#arrow)"/>
   <text x="480" y="181" text-anchor="middle" font-size="10" fill="#575B5F">header-only C++17 (namespace ml)</text>
 
-  <!-- Tier 2: Twelve standalone header-only algorithms in 4 unboxed columns -->
-  <text x="28" y="213" font-size="12" font-weight="650" fill="#111111">Twelve standalone header-only algorithms</text>
+  <!-- Tier 2: Thirteen standalone header-only algorithms in 4 unboxed columns -->
+  <text x="28" y="213" font-size="12" font-weight="650" fill="#111111">Thirteen standalone header-only algorithms</text>
   <line x1="28" y1="221" x2="932" y2="221" stroke="#111111" stroke-width="1.2"/>
 
   <!-- Column 1: Linear -->
@@ -133,13 +133,16 @@
   </g>
   <line x1="712" y1="230" x2="712" y2="385" stroke="#E5E7EB" stroke-width="1"/>
 
-  <!-- Column 4: Recommender -->
+  <!-- Column 4: Unsupervised and RecSys -->
   <g transform="translate(724, 240)">
-    <text x="0" y="0" font-size="11" font-weight="650" fill="#575B5F">Recommender</text>
+    <text x="0" y="0" font-size="11" font-weight="650" fill="#575B5F">Unsupervised and RecSys</text>
     <text x="0" y="22" font-size="11.5" font-weight="600" fill="#111111" class="mono">CollaborativeFiltering</text>
     <text x="0" y="36" font-size="10.5" fill="#575B5F">Biased matrix factorization</text>
     <text x="0" y="50" font-size="10.5" fill="#575B5F">L2-regularized shuffled SGD</text>
     <text x="0" y="64" font-size="10.5" fill="#575B5F">recommend_top_k</text>
+    <text x="0" y="90" font-size="11.5" font-weight="600" fill="#111111" class="mono">PCA</text>
+    <text x="0" y="104" font-size="10.5" fill="#575B5F">Jacobi eigen, dim. reduction</text>
+    <text x="0" y="118" font-size="10.5" fill="#575B5F">explained variance, inverse</text>
   </g>
 
   <!-- Quiet connector bus: Tier 2 -> Tier 3 -->
@@ -154,11 +157,11 @@
   <line x1="28" y1="436" x2="932" y2="436" stroke="#111111" stroke-width="1.2"/>
 
   <g font-size="10.5">
-    <text x="36" y="456" font-size="11.2" font-weight="600" fill="#111111">CMake + 16 CTest suites</text>
+    <text x="36" y="456" font-size="11.2" font-weight="600" fill="#111111">CMake + 18 CTest suites</text>
     <text x="36" y="472" fill="#575B5F">GCC and Clang, -Werror, ASan/UBSan</text>
     <line x1="252" y1="444" x2="252" y2="476" stroke="#E5E7EB" stroke-width="1"/>
 
-    <text x="264" y="456" font-size="11.2" font-weight="600" fill="#111111">12 standalone Makefiles</text>
+    <text x="264" y="456" font-size="11.2" font-weight="600" fill="#111111">13 standalone Makefiles</text>
     <text x="264" y="472" fill="#575B5F">make -C &lt;dir&gt; run with zero deps</text>
     <line x1="484" y1="444" x2="484" y2="476" stroke="#E5E7EB" stroke-width="1"/>
 

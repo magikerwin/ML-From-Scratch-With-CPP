@@ -13,7 +13,7 @@
 - **Zero external dependencies:** Pure standard library C++17 (`namespace ml`), no Eigen/OpenCV/Python required to build or test.
 - **Reusable core & consistent API:** Shared `include/ml/` utilities with separate `(X, y)` inputs and `fit` / `predict` methods.
 - **Memory-safe & warning-free:** Verified on **GCC** and **Clang** with `-Wall -Wextra -Wpedantic -Werror` and **ASan/UBSan**.
-- **Tested math & behavior:** 17 CTest suites covering exact solutions, non-linear XOR, monotonic WCSS, finite-difference CNN gradients, held-out benchmark evaluation, and the WebAssembly workbench core.
+- **Tested math & behavior:** 18 CTest suites covering exact solutions, non-linear XOR, monotonic WCSS, finite-difference CNN gradients, Jacobi PCA identities, held-out benchmark evaluation, and the WebAssembly workbench core.
 
 ## Algorithms
 
@@ -31,6 +31,7 @@
 | [2D CNN](./CNN) | Deep Learning | `cnn.hpp` | `im2col` + GEMM `Conv2D`, `MaxPool2D`, `ReLU`, `Softmax` + Cross-Entropy |
 | [Optimizers](./Optimizer) | Optimization | `optimizer.hpp` | Scalar & vector/matrix `SGD`, `RMSProp`, `Adam`, `AdamW` |
 | [Collaborative Filtering](./CollaborativeFiltering) | Recommender | `collaborative_filtering.hpp` | Biased matrix factorization, L2-regularized SGD, `recommend_top_k` |
+| [PCA](./PCA) | Dimensionality Reduction | `pca.hpp` | Covariance + Jacobi eigendecomposition, explained variance, `inverse_transform` |
 
 ## Shared Core Library (`include/ml/`)
 
@@ -123,6 +124,10 @@ All figures below are generated directly from the C++17 implementations via [`sc
 
 ![2D CNN training curves and learned 3x3 filters](./docs/images/cnn_training_and_filters.png)
 
+### Dimensionality Reduction (`PCA`)
+
+![PCA axes, 4D-to-2D projection, and scree plot](./docs/images/pca_analysis.png)
+
 ### Regenerate Plots
 
 ```bash
@@ -165,7 +170,7 @@ ML-From-Scratch-With-CPP/
 ├── docs/images/             # Rendered PNG plots and 2× diagrams embedded in READMEs
 ├── docs/visuals/            # Standalone HTML/SVG sources rendered by scripts/render_visuals.py
 ├── scripts/                 # C++ plot data exporter, Matplotlib plots & 2× Chrome renderer
-├── tests/                   # 17 CTest suites (unit, convergence, gradient checks, held-out & WASM core)
+├── tests/                   # 18 CTest suites (unit, convergence, gradient checks, PCA, held-out & WASM core)
 ├── SimpleLinearReg/         # Closed-form ordinary least squares
 ├── MultiVarLinearRegWithSGD/# Multivariate linear regression with shuffled SGD / Optimizer
 ├── LogisticRegWithSGD/      # Binary logistic regression with cross-entropy
@@ -178,6 +183,7 @@ ML-From-Scratch-With-CPP/
 ├── CNN/                     # 2D CNN with im2col/col2im Conv2D & MaxPool2D
 ├── Optimizer/               # SGD, RMSProp, Adam, AdamW demos
 ├── CollaborativeFiltering/  # Matrix factorization recommender
+├── PCA/                     # Principal Component Analysis (Jacobi eigendecomposition)
 ├── .github/workflows/ci.yml     # GCC & Clang CI with -Werror and ASan/UBSan
 ├── .github/workflows/deploy.yml # Two-job GitHub Pages build & deploy for WebAssembly Studio
 └── CMakeLists.txt               # Unified CMake + CTest build
