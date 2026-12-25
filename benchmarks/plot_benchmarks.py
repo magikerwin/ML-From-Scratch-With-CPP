@@ -1,46 +1,34 @@
-"""Plot C++17 (-O3) vs single-threaded OpenBLAS NumPy vs Pure Python benchmark results."""
+"""Generate subtractive 2x HTML/SVG benchmark chart rendered via headless Chrome."""
 
 import argparse
 import csv
-import sys
+import html
+import math
+import shutil
+import subprocess
 from pathlib import Path
 
 BENCH_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BENCH_DIR.parent
-if str(REPO_ROOT / "scripts") not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT / "scripts"))
-
-from plot_style import (
-    BORDER_COLOR,
-    DPI,
-    MUTED_COLOR,
-    PALETTE,
-    TEXT_COLOR,
-    TITLE_COLOR,
-    apply_style,
-)
-
-import matplotlib.pyplot as plt
-import matplotlib.ticker as mticker
-import numpy as np
+DEFAULT_HTML = REPO_ROOT / "docs" / "visuals" / "benchmarks.html"
 
 DISPLAY_NAMES = {
     "matmul": "Matmul (160×160)",
-    "kmeans": "k-Means (N=1500, K=8)",
-    "knn": "k-NN (1500×300, 16D)",
+    "kmeans": "k-Means (N = 1,500, K = 8)",
+    "knn": "k-NN (1,500 × 300, 16D)",
     "logistic_sgd": "Logistic SGD (60 ep)",
     "random_forest": "Random Forest (15 trees)",
-    "mlp_adam": "MLP + Adam (40 ep)",
+    "mlp_adam": "MLP + Adam (40 ep, bs = 16)",
     "matrix_factorization": "Matrix Fact. (60 ep)",
 }
 
 
 def _fmt_ms(val: float) -> str:
     if val >= 100.0:
-        return f"{val:.0f} ms"
+        return f"{val:,.0f}"
     if val >= 10.0:
-        return f"{val:.1f} ms"
-    return f"{val:.2f} ms"
+        return f"{val:.1f}"
+    return f"{val:.2f}"
 
 
 def _fmt_speedup(val: float) -> str:
@@ -51,145 +39,236 @@ def _fmt_speedup(val: float) -> str:
     return f"{val:.2f}×"
 
 
-def plot_benchmarks(results_csv: Path, out_path: Path) -> Path:
-    apply_style()
+def _log_x(val: float, v_min: float, v_max: float, x0: float, x1: float) -> float:
+    lo = math.log10(v_min)
+    hi = math.log10(v_max)
+    clamped = max(v_min, min(v_max, val))
+    return x0 + (math.log10(clamped) - lo) / (hi - lo) * (x1 - x0)
+
+
+def generate_benchmark_html(results_csv: Path, html_path: Path = DEFAULT_HTML) -> Path:
+    """Build standalone 960x520 subtractive HTML/SVG figure from benchmarks/results.csv."""
     with results_csv.open("r", newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
-    labels = [DISPLAY_NAMES.get(r["benchmark"], r["benchmark"]) for r in rows]
-    cpp_ms = np.array([float(r["cpp_ms"]) for r in rows])
-    np_ms = np.array([float(r["numpy_ms"]) for r in rows])
-    py_ms = np.array([float(r["python_ms"]) for r in rows])
-    sp_np = np.array([float(r["speedup_vs_numpy"]) for r in rows])
-    sp_py = np.array([float(r["speedup_vs_python"]) for r in rows])
+    # Sort descending by C++ speedup vs NumPy for a clean monotonic visual slope across 1x
+    rows.sort(key=lambda r: float(r["speedup_vs_numpy"]), reverse=True)
 
-    # Display first workload at top of horizontal bar chart
-    y = np.arange(len(rows))[::-1]
-    fig, (ax_time, ax_sp) = plt.subplots(1, 2, figsize=(13.2, 5.9), sharey=True)
+    width = 960
+    height = 520
+    # Left panel: median runtime (ms, log scale)
+    lx0, lx1 = 218.0, 528.0
+    lt_min, lt_max = 0.2, 5000.0
+    # Right panel: speedup vs NumPy 1T (log scale)
+    rx0, rx1 = 592.0, 912.0
+    rs_min, rs_max = 0.04, 650.0
 
-    # Left panel: Median execution time (ms, log scale)
-    h_t = 0.25
-    b_cpp = ax_time.barh(y + h_t, cpp_ms, height=h_t, color=PALETTE["blue"], label="C++17 (-O3)", zorder=3)
-    b_np = ax_time.barh(y, np_ms, height=h_t, color=PALETTE["teal"], label="NumPy (OpenBLAS 1T)", zorder=3)
-    b_py = ax_time.barh(y - h_t, py_ms, height=h_t, color=PALETTE["slate"], label="Pure Python", zorder=3)
+    y_top = 114.0
+    row_step = 51.0
+    svg_parts: list[str] = []
 
-    ax_time.set_xscale("log")
-    t_min = min(cpp_ms.min(), np_ms.min(), py_ms.min())
-    t_max = max(cpp_ms.max(), np_ms.max(), py_ms.max())
-    ax_time.set_xlim(t_min * 0.55, t_max * 4.2)
-    ax_time.set_title("Median Runtime (lower is better)", pad=10)
-    ax_time.set_xlabel("Time (ms, log scale)")
-    ax_time.set_yticks(y)
-    ax_time.set_yticklabels(labels, fontsize=9.2, color=TITLE_COLOR, fontweight="bold")
-    ax_time.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
-    ax_time.grid(axis="x", which="major", alpha=0.85)
-    ax_time.grid(axis="y", visible=False)
-    ax_time.legend(
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.15),
-        ncol=3,
-        fontsize=8.0,
+    # Quiet vertical hairlines and ticks
+    for tick, label in ((0.3, "0.3"), (1.0, "1"), (10.0, "10"), (100.0, "100"), (1000.0, "1,000")):
+        tx = _log_x(tick, lt_min, lt_max, lx0, lx1)
+        svg_parts.append(
+            f'<line x1="{tx:.1f}" y1="90" x2="{tx:.1f}" y2="454" stroke="#E5E7EB" stroke-width="1"/>'
+            f'<text x="{tx:.1f}" y="472" text-anchor="middle" font-size="11" fill="#575B5F">{label}</text>'
+        )
+
+    for tick, label in ((0.1, "0.1×"), (1.0, "1×"), (10.0, "10×"), (100.0, "100×")):
+        tx = _log_x(tick, rs_min, rs_max, rx0, rx1)
+        is_parity = tick == 1.0
+        stroke = "#111111" if is_parity else "#E5E7EB"
+        dash = ' stroke-dasharray="4 3"' if is_parity else ""
+        sw = "1.25" if is_parity else "1"
+        y_start = 86 if is_parity else 90
+        svg_parts.append(
+            f'<line x1="{tx:.1f}" y1="{y_start}" x2="{tx:.1f}" y2="454" '
+            f'stroke="{stroke}" stroke-width="{sw}"{dash}/>'
+            f'<text x="{tx:.1f}" y="472" text-anchor="middle" font-size="11" '
+            f'fill="{"#111111" if is_parity else "#575B5F"}" '
+            f'font-weight="{"600" if is_parity else "400"}">{label}</text>'
+        )
+
+    # Panel column headers
+    svg_parts.append(
+        f'<text x="{lx0:.1f}" y="72" font-size="12" font-weight="600" fill="#111111">'
+        "Median runtime (ms, log scale)</text>"
+        f'<text x="{rx0:.1f}" y="72" font-size="12" font-weight="600" fill="#111111">'
+        "C++17 speedup vs NumPy 1T (log scale)</text>"
     )
 
-    for bars, vals in ((b_cpp, cpp_ms), (b_np, np_ms), (b_py, py_ms)):
-        for bar, val in zip(bars, vals):
-            ax_time.text(
-                val * 1.12,
-                bar.get_y() + bar.get_height() / 2.0,
-                _fmt_ms(val),
-                va="center",
-                ha="left",
-                fontsize=7.1,
-                color=TEXT_COLOR,
+    # Subtle direction cues around 1x parity line
+    px_parity = _log_x(1.0, rs_min, rs_max, rx0, rx1)
+    svg_parts.append(
+        f'<text x="{px_parity - 8:.1f}" y="492" text-anchor="end" font-size="10.5" fill="#575B5F">'
+        "OpenBLAS faster</text>"
+        f'<text x="{px_parity + 8:.1f}" y="492" text-anchor="start" font-size="10.5" fill="#E8431F" '
+        'font-weight="600">C++17 faster</text>'
+    )
+    svg_parts.append(
+        f'<text x="{(lx0 + lx1) / 2:.1f}" y="492" text-anchor="middle" font-size="10.5" fill="#575B5F">'
+        "1 warmup + median of 5 runs, OPENBLAS_NUM_THREADS=1</text>"
+    )
+
+    # Inline top-row direct series key for left panel (no boxed legend)
+    svg_parts.append(
+        f'<rect x="{lx0:.1f}" y="82" width="10" height="5" fill="#E8431F"/>'
+        f'<text x="{lx0 + 14:.1f}" y="88" font-size="10.5" fill="#111111" font-weight="600">C++17 -O3</text>'
+        f'<rect x="{lx0 + 82:.1f}" y="82" width="10" height="5" fill="#575B5F"/>'
+        f'<text x="{lx0 + 96:.1f}" y="88" font-size="10.5" fill="#575B5F">NumPy 1T</text>'
+        f'<rect x="{lx0 + 162:.1f}" y="82" width="10" height="5" fill="#C7CDD4"/>'
+        f'<text x="{lx0 + 176:.1f}" y="88" font-size="10.5" fill="#575B5F">Pure Python</text>'
+    )
+
+    # Axis baselines
+    svg_parts.append(
+        f'<line x1="{lx0:.1f}" y1="454" x2="{lx1:.1f}" y2="454" stroke="#D8DCE0" stroke-width="1"/>'
+        f'<line x1="{rx0:.1f}" y1="454" x2="{rx1:.1f}" y2="454" stroke="#D8DCE0" stroke-width="1"/>'
+    )
+
+    for idx, r in enumerate(rows):
+        yc = y_top + idx * row_step
+        name = html.escape(DISPLAY_NAMES.get(r["benchmark"], r["benchmark"]))
+        cpp_ms = float(r["cpp_ms"])
+        np_ms = float(r["numpy_ms"])
+        py_ms = float(r["python_ms"])
+        sp_np = float(r["speedup_vs_numpy"])
+        sp_py = float(r["speedup_vs_python"])
+
+        if idx > 0:
+            svg_parts.append(
+                f'<line x1="28" y1="{yc - 25:.1f}" x2="{width - 28}" y2="{yc - 25:.1f}" '
+                'stroke="#F1F3F5" stroke-width="1"/>'
             )
 
-    # Right panel: C++17 speedup factor (log scale) with 1x parity line
-    h_s = 0.34
-    bs_py = ax_sp.barh(
-        y + h_s / 2.0,
-        sp_py,
-        height=h_s,
-        color=PALETTE["orange"],
-        label="C++ vs. Pure Python",
-        zorder=3,
-    )
-    bs_np = ax_sp.barh(
-        y - h_s / 2.0,
-        sp_np,
-        height=h_s,
-        color=PALETTE["violet"],
-        label="C++ vs. NumPy (OpenBLAS 1T)",
-        zorder=3,
-    )
+        # Row label (workload name + compact vs Python multiplier once, cleanly muted)
+        svg_parts.append(
+            f'<text x="206" y="{yc - 2:.1f}" text-anchor="end" font-size="12" '
+            f'font-weight="600" fill="#111111">{name}</text>'
+            f'<text x="206" y="{yc + 13:.1f}" text-anchor="end" font-size="10.5" '
+            f'fill="#575B5F">{_fmt_speedup(sp_py)} vs Python</text>'
+        )
 
-    ax_sp.set_xscale("log")
-    s_min = min(sp_np.min(), sp_py.min(), 0.12)
-    s_max = max(sp_np.max(), sp_py.max())
-    ax_sp.set_xlim(s_min * 0.65, s_max * 3.4)
-    ax_sp.axvline(1.0, color="#DC2626", linestyle="--", linewidth=1.35, zorder=4, label="1× parity")
-    ax_sp.set_title("C++17 (-O3) Speedup Factor (> 1× means C++ faster)", pad=10)
-    ax_sp.set_xlabel("Speedup (×, log scale)")
-    ax_sp.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}×"))
-    ax_sp.grid(axis="x", which="major", alpha=0.85)
-    ax_sp.grid(axis="y", visible=False)
-    ax_sp.tick_params(axis="y", length=0)
-    ax_sp.legend(
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.15),
-        ncol=3,
-        fontsize=7.8,
-    )
-
-    for bars, vals in ((bs_py, sp_py), (bs_np, sp_np)):
-        for bar, val in zip(bars, vals):
-            # Avoid overlapping the dashed 1x parity line when a bar ends just left of 1.0
-            x_pos = max(val, 1.0) * 1.12 if 0.65 <= val < 1.0 else val * 1.13
-            ax_sp.text(
-                x_pos,
-                bar.get_y() + bar.get_height() / 2.0,
-                _fmt_speedup(val),
-                va="center",
-                ha="left",
-                fontsize=7.4,
-                color=TEXT_COLOR,
-                fontweight="bold",
+        # Left panel: 3 clean thin horizontal bars (C++, NumPy, Python)
+        bar_h = 8.0
+        for dy, val, color, text_color, fw in (
+            (-12.5, cpp_ms, "#E8431F", "#111111", "600"),
+            (-2.5, np_ms, "#575B5F", "#575B5F", "400"),
+            (7.5, py_ms, "#C7CDD4", "#575B5F", "400"),
+        ):
+            bx = _log_x(val, lt_min, lt_max, lx0, lx1)
+            bw = max(2.0, bx - lx0)
+            svg_parts.append(
+                f'<rect x="{lx0:.1f}" y="{yc + dy:.1f}" width="{bw:.1f}" height="{bar_h:.1f}" '
+                f'fill="{color}"/>'
+                f'<text x="{lx0 + bw + 5:.1f}" y="{yc + dy + 7.2:.1f}" font-size="10" '
+                f'font-weight="{fw}" fill="{text_color}" class="halo">{_fmt_ms(val)}</text>'
             )
 
-    for ax in (ax_time, ax_sp):
-        for spine in ax.spines.values():
-            spine.set_edgecolor(BORDER_COLOR)
+        # Right panel: diverging bar from 1x parity line (C++ vs NumPy 1T)
+        bx_sp = _log_x(sp_np, rs_min, rs_max, rx0, rx1)
+        bar_y = yc - 7.5
+        bar_hs = 15.0
+        if sp_np >= 1.0:
+            bw_sp = max(2.0, bx_sp - px_parity)
+            svg_parts.append(
+                f'<rect x="{px_parity:.1f}" y="{bar_y:.1f}" width="{bw_sp:.1f}" height="{bar_hs:.1f}" '
+                'fill="#E8431F"/>'
+                f'<text x="{px_parity + bw_sp + 6:.1f}" y="{yc + 4.0:.1f}" font-size="11.5" '
+                f'font-weight="600" fill="#111111" class="halo">{_fmt_speedup(sp_np)}</text>'
+            )
+        else:
+            bw_sp = max(2.0, px_parity - bx_sp)
+            svg_parts.append(
+                f'<rect x="{bx_sp:.1f}" y="{bar_y:.1f}" width="{bw_sp:.1f}" height="{bar_hs:.1f}" '
+                'fill="#9AA2AC"/>'
+                f'<text x="{bx_sp - 6:.1f}" y="{yc + 4.0:.1f}" text-anchor="end" font-size="11.5" '
+                f'font-weight="600" fill="#575B5F" class="halo">{_fmt_speedup(sp_np)}</text>'
+            )
 
-    fig.suptitle(
-        "Single-Threaded Benchmarks: C++17 (-O3) vs. NumPy (OpenBLAS 1T) vs. Pure Python",
-        y=0.962,
-        color=TITLE_COLOR,
-        fontsize=13.5,
-        fontweight="bold",
-    )
-    fig.text(
-        0.5,
-        0.912,
-        "Median of 5 timed runs (1 warmup) on identical CSV datasets — g++ 13.3.0, Python 3.12.3, NumPy 1.26.4",
-        ha="center",
-        va="center",
-        color=MUTED_COLOR,
-        fontsize=9.2,
-    )
-    fig.subplots_adjust(left=0.165, right=0.978, top=0.835, bottom=0.195, wspace=0.07)
+    svg_body = "\n    ".join(svg_parts)
+    doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C++17 vs NumPy vs Pure Python Benchmarks</title>
+<style>
+  html, body {{
+    width: {width}px;
+    height: {height}px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #FFFFFF;
+    color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }}
+  .halo {{
+    paint-order: stroke fill;
+    stroke: #FFFFFF;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }}
+</style>
+</head>
+<body>
+<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">
+  <rect width="{width}" height="{height}" fill="#FFFFFF"/>
+  <text x="28" y="38" font-size="19" font-weight="650" letter-spacing="-0.02em" fill="#111111">
+    C++17 beats Python 9× to 131× and leads NumPy on online loops
+  </text>
+  <line x1="28" y1="52" x2="{width - 28}" y2="52" stroke="#D8DCE0" stroke-width="1"/>
+  {svg_body}
+</svg>
+</body>
+</html>
+"""
+    html_path.parent.mkdir(parents=True, exist_ok=True)
+    html_path.write_text(doc, encoding="utf-8")
+    return html_path
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=DPI)
-    plt.close(fig)
-    return out_path
+
+def render_html_to_png(html_path: Path, png_path: Path, width: int = 960, height: int = 520) -> Path:
+    chrome = (
+        shutil.which("google-chrome")
+        or shutil.which("chromium")
+        or shutil.which("chromium-browser")
+    )
+    if chrome is None:
+        raise RuntimeError("No headless Chrome/Chromium executable found on PATH.")
+    png_path.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        chrome,
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--force-device-scale-factor=2",
+        f"--window-size={width},{height}",
+        "--hide-scrollbars",
+        f"--screenshot={png_path.resolve()}",
+        html_path.resolve().as_uri(),
+    ]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return png_path
+
+
+def plot_benchmarks(results_csv: Path, out_path: Path) -> Path:
+    """Generate benchmark HTML/SVG source and render 2x PNG via headless Chrome."""
+    html_path = generate_benchmark_html(results_csv, DEFAULT_HTML)
+    return render_html_to_png(html_path, out_path, width=960, height=520)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate benchmark comparison PNG figure.")
+    parser = argparse.ArgumentParser(description="Render subtractive 2x HTML/SVG benchmark chart.")
     parser.add_argument("--results", type=Path, default=BENCH_DIR / "results.csv")
+    parser.add_argument("--html-out", type=Path, default=DEFAULT_HTML)
     parser.add_argument("--out", type=Path, default=REPO_ROOT / "docs" / "images" / "benchmarks.png")
     args = parser.parse_args()
-    out = plot_benchmarks(args.results, args.out)
-    print(f"Wrote {out}")
+    generate_benchmark_html(args.results, args.html_out)
+    out = render_html_to_png(args.html_out, args.out, width=960, height=520)
+    print(f"Wrote {args.html_out} and {out}")
 
 
 if __name__ == "__main__":
