@@ -97,6 +97,7 @@ if(BUILD_TESTING)
         test_collaborative_filtering
         test_cnn
         test_datasets_eval
+        test_wasm_core
     )
         add_executable(${test_name} tests/${test_name}.cpp)
         target_link_libraries(${test_name} PRIVATE ml_compile_options)
