@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ML-From-Scratch-With-CPP Architecture</title>
+<style>
+  html, body {
+    width: 960px;
+    height: 490px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #FFFFFF;
+    color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .mono {
+    font-family: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+</style>
+</head>
+<body>
+<svg width="960" height="490" viewBox="0 0 960 490" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L7,4 L1,6.5" fill="none" stroke="#9AA2AC" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L7,4 L1,6.5" fill="none" stroke="#E8431F" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="490" fill="#FFFFFF"/>
+
+  <!-- Single declarative sentence-case heading -->
+  <text x="28" y="38" font-size="18.5" font-weight="650" letter-spacing="-0.02em" fill="#111111">
+    Zero-dependency C++17 architecture from shared core to twelve standalone algorithms
+  </text>
+  <line x1="28" y1="52" x2="932" y2="52" stroke="#D8DCE0" stroke-width="1"/>
+
+  <!-- Tier 1: Shared core (include/ml/) with Signal Orange focal top rule -->
+  <text x="28" y="84" font-size="12" font-weight="650" fill="#E8431F">Shared core</text>
+  <text x="116" y="84" font-size="11" fill="#575B5F" class="mono">include/ml/</text>
+  <line x1="28" y1="93" x2="932" y2="93" stroke="#E8431F" stroke-width="1.5"/>
+
+  <!-- 5 unboxed core module columns -->
+  <g font-size="11">
+    <!-- Col 1 -->
+    <text x="36" y="114" font-size="11.5" font-weight="600" fill="#111111" class="mono">matrix.hpp</text>
+    <text x="36" y="131" fill="#575B5F">ml::Matrix row-major</text>
+    <text x="36" y="146" fill="#575B5F">i-k-j matmul, matvec</text>
+    <line x1="208" y1="103" x2="208" y2="152" stroke="#E5E7EB" stroke-width="1"/>
+
+    <!-- Col 2 -->
+    <text x="220" y="114" font-size="11.5" font-weight="600" fill="#111111" class="mono">optimizers.hpp</text>
+    <text x="220" y="131" fill="#575B5F">SGD, RMSProp, Adam,</text>
+    <text x="220" y="146" fill="#575B5F">AdamW polymorphic</text>
+    <line x1="392" y1="103" x2="392" y2="152" stroke="#E5E7EB" stroke-width="1"/>
+
+    <!-- Col 3 -->
+    <text x="404" y="114" font-size="11.5" font-weight="600" fill="#111111" class="mono">preprocessing.hpp</text>
+    <text x="404" y="131" fill="#575B5F">train_test_split</text>
+    <text x="404" y="146" fill="#575B5F">StandardScaler</text>
+    <line x1="576" y1="103" x2="576" y2="152" stroke="#E5E7EB" stroke-width="1"/>
+
+    <!-- Col 4 -->
+    <text x="588" y="114" font-size="11.5" font-weight="600" fill="#111111" class="mono">metrics.hpp</text>
+    <text x="588" y="131" fill="#575B5F">mse, rmse, r2_score</text>
+    <text x="588" y="146" fill="#575B5F">accuracy, precision, f1</text>
+    <line x1="760" y1="103" x2="760" y2="152" stroke="#E5E7EB" stroke-width="1"/>
+
+    <!-- Col 5 -->
+    <text x="772" y="114" font-size="11.5" font-weight="600" fill="#111111" class="mono">csv.hpp</text>
+    <text x="772" y="131" fill="#575B5F">load_csv</text>
+    <text x="772" y="146" fill="#575B5F">load_numeric_csv</text>
+  </g>
+
+  <!-- Quiet connector bus: Tier 1 -> Tier 2 -->
+  <line x1="28" y1="164" x2="932" y2="164" stroke="#D8DCE0" stroke-width="1"/>
+  <line x1="138" y1="178" x2="368" y2="178" stroke="#B0B7BF" stroke-width="1.1"/>
+  <line x1="592" y1="178" x2="824" y2="178" stroke="#B0B7BF" stroke-width="1.1"/>
+  <line x1="138" y1="178" x2="138" y2="195" stroke="#B0B7BF" stroke-width="1.1" marker-end="url(#arrow)"/>
+  <line x1="366" y1="178" x2="366" y2="195" stroke="#B0B7BF" stroke-width="1.1" marker-end="url(#arrow)"/>
+  <line x1="594" y1="178" x2="594" y2="195" stroke="#B0B7BF" stroke-width="1.1" marker-end="url(#arrow)"/>
+  <line x1="824" y1="178" x2="824" y2="195" stroke="#B0B7BF" stroke-width="1.1" marker-end="url(#arrow)"/>
+  <text x="480" y="181" text-anchor="middle" font-size="10" fill="#575B5F">header-only C++17 (namespace ml)</text>
+
+  <!-- Tier 2: Twelve standalone header-only algorithms in 4 unboxed columns -->
+  <text x="28" y="213" font-size="12" font-weight="650" fill="#111111">Twelve standalone header-only algorithms</text>
+  <line x1="28" y1="221" x2="932" y2="221" stroke="#111111" stroke-width="1.2"/>
+
+  <!-- Column 1: Linear -->
+  <g transform="translate(36, 240)">
+    <text x="0" y="0" font-size="11" font-weight="650" fill="#575B5F">Linear models</text>
+    <text x="0" y="22" font-size="11.2" font-weight="600" fill="#111111" class="mono">SimpleLinearReg</text>
+    <text x="0" y="36" font-size="10.5" fill="#575B5F">Closed-form OLS</text>
+    <text x="0" y="56" font-size="10.8" font-weight="600" fill="#111111" class="mono">MultiVarLinearRegWithSGD</text>
+    <text x="0" y="70" font-size="10.5" fill="#575B5F">Shuffled SGD / Optimizer</text>
+    <text x="0" y="90" font-size="11.2" font-weight="600" fill="#111111" class="mono">LogisticRegWithSGD</text>
+    <text x="0" y="104" font-size="10.5" fill="#575B5F">Stable sigmoid + BCE</text>
+    <text x="0" y="124" font-size="11.2" font-weight="600" fill="#111111" class="mono">Perceptron</text>
+    <text x="0" y="138" font-size="10.5" fill="#575B5F">Rosenblatt update rule</text>
+  </g>
+  <line x1="252" y1="230" x2="252" y2="385" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Column 2: Classical & Ensembles -->
+  <g transform="translate(264, 240)">
+    <text x="0" y="0" font-size="11" font-weight="650" fill="#575B5F">Classical and ensembles</text>
+    <text x="0" y="22" font-size="11.2" font-weight="600" fill="#111111" class="mono">k-nn</text>
+    <text x="0" y="36" font-size="10.5" fill="#575B5F">O(N) nth_element selector</text>
+    <text x="0" y="56" font-size="11.2" font-weight="600" fill="#111111" class="mono">k-means</text>
+    <text x="0" y="70" font-size="10.5" fill="#575B5F">k-means++ init, WCSS log</text>
+    <text x="0" y="90" font-size="11.2" font-weight="600" fill="#111111" class="mono">RegressionTrees</text>
+    <text x="0" y="104" font-size="10.5" fill="#575B5F">Sorted-sweep Gini / SSE</text>
+    <text x="0" y="124" font-size="11.2" font-weight="600" fill="#111111" class="mono">RandomForest</text>
+    <text x="0" y="138" font-size="10.5" fill="#575B5F">Bootstrap bagging ensemble</text>
+    <!-- Subtle internal dependency line CART -> RandomForest -->
+    <path d="M 116 86 L 146 86 L 146 120 L 96 120" fill="none" stroke="#E8431F" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+    <text x="152" y="106" font-size="9.5" fill="#E8431F">reuses</text>
+  </g>
+  <line x1="484" y1="230" x2="484" y2="385" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Column 3: Neural & Optimization -->
+  <g transform="translate(496, 240)">
+    <text x="0" y="0" font-size="11" font-weight="650" fill="#575B5F">Neural and optimization</text>
+    <text x="0" y="22" font-size="11.5" font-weight="600" fill="#111111" class="mono">MLPWithBP</text>
+    <text x="0" y="36" font-size="10.5" fill="#575B5F">Arbitrary depth, He/Xavier</text>
+    <text x="0" y="56" font-size="11.5" font-weight="600" fill="#111111" class="mono">CNN</text>
+    <text x="0" y="70" font-size="10.5" fill="#575B5F">im2col GEMM, MaxPool2D</text>
+    <text x="0" y="90" font-size="11.5" font-weight="600" fill="#111111" class="mono">Optimizer</text>
+    <text x="0" y="104" font-size="10.5" fill="#575B5F">Scalar and matrix demos</text>
+  </g>
+  <line x1="712" y1="230" x2="712" y2="385" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Column 4: Recommender -->
+  <g transform="translate(724, 240)">
+    <text x="0" y="0" font-size="11" font-weight="650" fill="#575B5F">Recommender</text>
+    <text x="0" y="22" font-size="11.5" font-weight="600" fill="#111111" class="mono">CollaborativeFiltering</text>
+    <text x="0" y="36" font-size="10.5" fill="#575B5F">Biased matrix factorization</text>
+    <text x="0" y="50" font-size="10.5" fill="#575B5F">L2-regularized shuffled SGD</text>
+    <text x="0" y="64" font-size="10.5" fill="#575B5F">recommend_top_k</text>
+  </g>
+
+  <!-- Quiet connector bus: Tier 2 -> Tier 3 -->
+  <line x1="28" y1="395" x2="932" y2="395" stroke="#D8DCE0" stroke-width="1"/>
+  <line x1="138" y1="395" x2="138" y2="411" stroke="#B0B7BF" stroke-width="1.1" marker-end="url(#arrow)"/>
+  <line x1="366" y1="395" x2="366" y2="411" stroke="#B0B7BF" stroke-width="1.1" marker-end="url(#arrow)"/>
+  <line x1="594" y1="395" x2="594" y2="411" stroke="#B0B7BF" stroke-width="1.1" marker-end="url(#arrow)"/>
+  <line x1="824" y1="395" x2="824" y2="411" stroke="#B0B7BF" stroke-width="1.1" marker-end="url(#arrow)"/>
+
+  <!-- Tier 3: Verification & tooling -->
+  <text x="28" y="429" font-size="12" font-weight="650" fill="#111111">Verification and tooling</text>
+  <line x1="28" y1="436" x2="932" y2="436" stroke="#111111" stroke-width="1.2"/>
+
+  <g font-size="10.5">
+    <text x="36" y="456" font-size="11.2" font-weight="600" fill="#111111">CMake + 16 CTest suites</text>
+    <text x="36" y="472" fill="#575B5F">GCC and Clang, -Werror, ASan/UBSan</text>
+    <line x1="252" y1="444" x2="252" y2="476" stroke="#E5E7EB" stroke-width="1"/>
+
+    <text x="264" y="456" font-size="11.2" font-weight="600" fill="#111111">12 standalone Makefiles</text>
+    <text x="264" y="472" fill="#575B5F">make -C &lt;dir&gt; run with zero deps</text>
+    <line x1="484" y1="444" x2="484" y2="476" stroke="#E5E7EB" stroke-width="1"/>
+
+    <text x="496" y="456" font-size="11.2" font-weight="600" fill="#111111" class="mono">benchmarks/</text>
+    <text x="496" y="472" fill="#575B5F">C++17 -O3 vs OpenBLAS 1T vs Python</text>
+    <line x1="712" y1="444" x2="712" y2="476" stroke="#E5E7EB" stroke-width="1"/>
+
+    <text x="724" y="456" font-size="11.2" font-weight="600" fill="#111111" class="mono">scripts/</text>
+    <text x="724" y="472" fill="#575B5F">C++ data export and 2× visuals</text>
+  </g>
+</svg>
+</body>
+</html>
